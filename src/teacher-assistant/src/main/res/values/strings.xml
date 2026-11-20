@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Teacher Assistant</string>
+
+    <string name="main_search_placeholder">Search students and subjects</string>
+    <string name="main_menu_more_options">More options</string>
+
+    <string name="students">Students</string>
+    <string name="subjects">Subjects</string>
+    <string name="settings">Settings</string>
 </resources>
