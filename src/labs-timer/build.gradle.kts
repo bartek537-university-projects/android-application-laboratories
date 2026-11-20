@@ -5,8 +5,11 @@ plugins {
 
 android {
     namespace = "com.example.labs_timer"
+
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
