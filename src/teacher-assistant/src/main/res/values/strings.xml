@@ -7,4 +7,26 @@
     <string name="students">Students</string>
     <string name="subjects">Subjects</string>
     <string name="settings">Settings</string>
+
+    <string name="error_invalid_name_characters">Field contains invalid characters.</string>
+    <string name="error_invalid_name_length">Field must contain from %1$d to %2$d characters.</string>
+    <string name="error_invalid_album_format">Field must contain valid album number (e.g. xy123).</string>
+
+    <!-- Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <!-- Edit student form -->
+    <string name="create_student_form_title">Create student</string>
+    <string name="edit_student_form_title">Edit student</string>
+
+    <string name="student_first_name_label">First name</string>
+    <string name="student_last_name_label">Last name</string>
+    <string name="student_album_number_label">Album number</string>
+
+    <string name="student_first_name_placeholder">Toby</string>
+    <string name="student_last_name_placeholder">Smith</string>
+    <string name="student_album_number_placeholder">ts12345</string>
+
+
 </resources>
