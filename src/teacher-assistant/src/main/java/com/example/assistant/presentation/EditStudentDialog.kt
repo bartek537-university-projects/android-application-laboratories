@@ -1,9 +1,7 @@
 @file:Suppress("MoveVariableDeclarationIntoWhen")
 
-package com.example.assistant
+package com.example.assistant.presentation
 
-import android.content.Context
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,95 +27,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.assistant.UiText.Resource
+import com.example.assistant.R
+import com.example.assistant.domain.validators.shared.ValidatorResult
+import com.example.assistant.domain.validators.AlbumValidator
+import com.example.assistant.domain.validators.AlbumValidatorError
+import com.example.assistant.domain.validators.NameValidator
+import com.example.assistant.domain.validators.NameValidatorError
+import com.example.assistant.presentation.shared.UiText
 import com.example.assistant.ui.theme.StudentAssistantTheme
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-
-sealed interface NameError {
-    data class InvalidLength(val minimum: Int, val maximum: Int) : NameError
-    data object InvalidCharacters : NameError
-}
-
-sealed interface AlbumError {
-    data object InvalidFormat : AlbumError
-}
-
-sealed interface ValidationResult<out E> {
-    data object Valid : ValidationResult<Nothing>
-    data class Invalid<out E>(val error: E) : ValidationResult<E>
-}
-
-interface Validator<out E> {
-    fun validate(text: String): ValidationResult<E>
-}
-
-class NameValidator : Validator<NameError> {
-    companion object {
-        private const val FIRST_NAME_MIN_LENGTH = 2
-        private const val FIRST_NAME_MAX_LENGTH = 24
-
-        private val regex = Regex("^[\\p{L}\\p{M}'`\\- ]+$")
-    }
-
-
-    override fun validate(text: String): ValidationResult<NameError> {
-        val trimmed = text.trim()
-
-        return when {
-            trimmed.length !in FIRST_NAME_MIN_LENGTH..FIRST_NAME_MAX_LENGTH -> ValidationResult.Invalid(
-                error = NameError.InvalidLength(FIRST_NAME_MIN_LENGTH, FIRST_NAME_MAX_LENGTH),
-            )
-            !regex.matches(text) -> ValidationResult.Invalid(
-                error = NameError.InvalidCharacters,
-            )
-            else -> ValidationResult.Valid
-        }
-    }
-}
-
-class AlbumValidator : Validator<AlbumError> {
-    companion object {
-        private val regex = Regex("^[A-Za-z]{2}[0-9]+$")
-    }
-
-    override fun validate(text: String): ValidationResult<AlbumError> {
-        val trimmed = text.trim()
-
-        return when {
-            !trimmed.matches(regex) -> ValidationResult.Invalid(
-                error = AlbumError.InvalidFormat,
-            )
-            else -> ValidationResult.Valid
-        }
-    }
-}
-
-sealed interface UiText {
-    data class Dynamic(
-        val value: String,
-    ) : UiText
-
-    class Resource(
-        @StringRes val id: Int, vararg val arguments: Any
-    ) : UiText
-
-    @Composable
-    fun asString(): String = when (this) {
-        is Dynamic -> value
-        is Resource -> stringResource(id, arguments)
-    }
-
-    fun asString(context: Context): String = when (this) {
-        is Dynamic -> value
-        is Resource -> context.getString(id, arguments)
-    }
-}
 
 data class TextFieldState(
     val text: String = "",
@@ -238,17 +165,17 @@ class EditStudentViewModel(
     private fun validateName(text: String): UiText? {
         val result = nameValidator.validate(text)
 
-        if (result !is ValidationResult.Invalid) {
+        if (result !is ValidatorResult.Invalid) {
             return null
         }
 
         val error = result.error
 
         return when (error) {
-            is NameError.InvalidCharacters -> Resource(
+            is NameValidatorError.IllegalCharacters -> UiText.Resource(
                 R.string.error_invalid_name_characters,
             )
-            is NameError.InvalidLength -> Resource(
+            is NameValidatorError.InvalidLength -> UiText.Resource(
                 R.string.error_invalid_name_length, error.minimum, error.maximum,
             )
         }
@@ -257,14 +184,14 @@ class EditStudentViewModel(
     private fun validateAlbumNumber(text: String): UiText? {
         val result = albumValidator.validate(text)
 
-        if (result !is ValidationResult.Invalid) {
+        if (result !is ValidatorResult.Invalid) {
             return null
         }
 
         val error = result.error
 
         return when (error) {
-            AlbumError.InvalidFormat -> Resource(
+            AlbumValidatorError.InvalidFormat -> UiText.Resource(
                 R.string.error_invalid_album_format
             )
         }
@@ -278,10 +205,16 @@ fun EditStudentDialog(
     viewModel: EditStudentViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(viewModel.effects) {
-        viewModel.effects.collect { effect ->
-
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.effects.collect { effect ->
+                when (effect) {
+                    is EditStudentUiEffect.Saved -> onSave()
+                    is EditStudentUiEffect.Dismissed -> onDismiss()
+                }
+            }
         }
     }
 

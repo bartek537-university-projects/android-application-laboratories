@@ -55,7 +55,9 @@ fun MainScreen() {
             )
         },
         floatingActionButton = {
-            MainFloatingActionButton()
+            MainFloatingActionButton(
+                onClick = {},
+            )
         },
         bottomBar = {
             MainNavigationBar(modifier = Modifier.fillMaxWidth())
@@ -195,14 +197,11 @@ enum class MainDestination(
 
 @Composable
 fun MainFloatingActionButton(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // TODO: Based on current destination, display different things...
-
     FloatingActionButton(
-        onClick = {
-            TODO()
-        }
+        onClick = onClick, modifier = modifier
     ) {
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.ic_add_outline_24),
