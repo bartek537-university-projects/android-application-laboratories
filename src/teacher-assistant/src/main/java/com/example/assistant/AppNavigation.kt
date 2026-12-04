@@ -18,12 +18,12 @@ fun AppNavigation() {
     NavDisplay(
         backStack = backstack,
         onBack = { backstack.removeLastOrNull() },
-        entryProvider = appNavigationEntries,
+        entryProvider = entryProvider {
+            entry<Home> {
+                MainScreen(
+                    onStudentClick = {},
+                )
+            }
+        },
     )
-}
-
-private val appNavigationEntries = entryProvider<NavKey> {
-    entry<Home> {
-        MainScreen()
-    }
 }

@@ -1,6 +1,8 @@
 package com.example.assistant
 
 import android.content.Context
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.assistant.data.repository.RoomStudentRepository
 import com.example.assistant.data.source.AssistantDatabase
 import com.example.assistant.data.source.createAssistantDatabase
@@ -11,6 +13,10 @@ interface AppContainer {
     val studentRepository: StudentRepository
 
     val getStudentListUseCase: GetStudentListUseCase
+}
+
+fun CreationExtras.getContainer(): AppContainer {
+    return (this[APPLICATION_KEY] as AssistantApplication).container
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
