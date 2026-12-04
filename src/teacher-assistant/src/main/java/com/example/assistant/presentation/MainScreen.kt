@@ -1,7 +1,9 @@
 package com.example.assistant.presentation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,23 +28,34 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
-    onStudentClick: (Student) -> Unit,
+    onStudentClick: (Student.Id) -> Unit,
+    onCreateStudentClick: () -> Unit,
     viewModel: MainScreenViewModel = viewModel(factory = MainScreenViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsState()
 
     MainScreenContent(
         students = state.students,
-        onStudentClick = onStudentClick,
+        onStudentClick = { onStudentClick(it.id) },
+        onCreateStudentClick = onCreateStudentClick,
     )
 }
 
 @Composable
-fun MainScreenContent(
+private fun MainScreenContent(
     students: List<Student>,
     onStudentClick: (Student) -> Unit,
+    onCreateStudentClick: () -> Unit,
 ) {
-    Scaffold { padding ->
+    Scaffold(
+        floatingActionButton = {
+            Button(
+                onClick = onCreateStudentClick,
+            ) {
+                Text("Create")
+            }
+        },
+    ) { padding ->
         StudentListPage(
             students = students,
             onStudentClick = onStudentClick,
@@ -60,6 +73,7 @@ private fun MainScreenContentPreview() {
                 Student(id = Student.Id()),
             ),
             onStudentClick = {},
+            onCreateStudentClick = {},
         )
     }
 }

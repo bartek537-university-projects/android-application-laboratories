@@ -7,12 +7,14 @@ import com.example.assistant.data.repository.RoomStudentRepository
 import com.example.assistant.data.source.AssistantDatabase
 import com.example.assistant.data.source.createAssistantDatabase
 import com.example.assistant.domain.repository.StudentRepository
+import com.example.assistant.domain.usecase.CreateStudentUseCase
 import com.example.assistant.domain.usecase.GetStudentListUseCase
 
 interface AppContainer {
     val studentRepository: StudentRepository
 
     val getStudentListUseCase: GetStudentListUseCase
+    val createStudentUseCase: CreateStudentUseCase
 }
 
 fun CreationExtras.getContainer(): AppContainer {
@@ -29,4 +31,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val getStudentListUseCase: GetStudentListUseCase
         get() = GetStudentListUseCase(studentRepository)
+    override val createStudentUseCase: CreateStudentUseCase
+        get() = CreateStudentUseCase(studentRepository)
 }
