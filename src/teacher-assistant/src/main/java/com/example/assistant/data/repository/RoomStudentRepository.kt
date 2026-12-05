@@ -5,7 +5,6 @@ import com.example.assistant.data.source.dto.toDomain
 import com.example.assistant.data.source.dto.toEntity
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.repository.StudentRepository
-import kotlin.uuid.Uuid
 
 class RoomStudentRepository(
     val studentDao: StudentDao,
@@ -15,8 +14,8 @@ class RoomStudentRepository(
         return studentDao.getAll().map { it.toDomain() }
     }
 
-    override suspend fun findSingleById(id: Uuid): Student? {
-        return studentDao.findSingleById(id)?.toDomain()
+    override suspend fun findSingleById(studentId: Student.Id): Student? {
+        return studentDao.findSingleById(studentId.value)?.toDomain()
     }
 
     override suspend fun upsert(student: Student) {
