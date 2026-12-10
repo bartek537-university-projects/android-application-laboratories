@@ -1,9 +1,13 @@
 package com.example.assistant.presentation
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -37,40 +41,61 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainScreen(
     onStudentClick: (Student.Id) -> Unit,
-    onCreateStudentClick: () -> Unit,
+    onAddStudentClick: () -> Unit,
+    onAddSubjectClick: () -> Unit,
     viewModel: MainScreenViewModel = viewModel(factory = MainScreenViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsState()
 
     MainScreenContent(
         students = state.students,
-        onStudentClick = { onStudentClick(it.id) },
-        onCreateStudentClick = onCreateStudentClick,
+        tab = state.tab,
+        onNavigate = viewModel::navigateTo,
+        onAddStudentClick = onAddStudentClick,
+        onAddSubjectClick = onAddSubjectClick,
+        onStudentClick = {
+            onStudentClick(it.id)
+        },
     )
 }
 
 @Composable
 private fun MainScreenContent(
     students: List<Student>,
+    tab: MainScreenDestination,
+    onNavigate: (MainScreenDestination) -> Unit,
+    onAddStudentClick: () -> Unit,
+    onAddSubjectClick: () -> Unit,
     onStudentClick: (Student) -> Unit,
-    onCreateStudentClick: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             MainScreenTopBar()
         },
         floatingActionButton = {
-            MainScreenAddUserFloatingActionButton(
-                onClick = onCreateStudentClick,
+            when (tab) {
+                // @formatter:off
+                MainScreenDestination.STUDENT_LIST -> MainScreenAddUserFloatingActionButton(onClick = onAddStudentClick)
+                MainScreenDestination.SUBJECT_LIST -> MainScreenAddSubjectFloatingActionButton(onClick = onAddSubjectClick)
+                // @formatter:on
+            }
+        },
+        bottomBar = {
+            MainScreenBottomBar(
+                current = tab,
+                onNavigate = onNavigate,
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) { padding ->
-        StudentListPage(
-            students = students,
-            onStudentClick = onStudentClick,
-            modifier = Modifier.padding(padding),
-        )
+        when (tab) {
+            MainScreenDestination.STUDENT_LIST -> StudentListPage(
+                students = students,
+                onStudentClick = onStudentClick,
+                modifier = Modifier.padding(padding),
+            )
+            MainScreenDestination.SUBJECT_LIST -> Text("Nothing yet.")
+        }
     }
 }
 
@@ -82,8 +107,11 @@ private fun MainScreenContentPreview() {
             students = listOf(
                 Student(id = Student.Id()),
             ),
+            tab = MainScreenDestination.STUDENT_LIST,
+            onNavigate = {},
+            onAddStudentClick = {},
+            onAddSubjectClick = {},
             onStudentClick = {},
-            onCreateStudentClick = {},
         )
     }
 }
@@ -116,7 +144,73 @@ private fun MainScreenAddUserFloatingActionButton(
     }
 }
 
+@Composable
+private fun MainScreenAddSubjectFloatingActionButton(
+    onClick: () -> Unit,
+) {
+    FloatingActionButton(
+        onClick = onClick,
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_add_24),
+            contentDescription = stringResource(R.string.main_add_subject),
+        )
+    }
+}
+
+@Composable
+private fun MainScreenBottomBar(
+    current: MainScreenDestination,
+    onNavigate: (MainScreenDestination) -> Unit,
+) {
+    NavigationBar {
+        MainScreenDestination.entries.forEach { destination ->
+            val selected = destination == current
+
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onNavigate(destination) },
+                icon = {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(
+                            if (selected) {
+                                destination.iconActiveRes
+                            } else {
+                                destination.iconInactiveRes
+                            }
+                        ),
+                        contentDescription = null,
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(destination.labelStringRes),
+                    )
+                },
+            )
+        }
+    }
+}
+
+enum class MainScreenDestination(
+    @DrawableRes val iconActiveRes: Int,
+    @DrawableRes val iconInactiveRes: Int,
+    @StringRes val labelStringRes: Int,
+) {
+    STUDENT_LIST(
+        iconActiveRes = R.drawable.ic_person_fill_24,
+        iconInactiveRes = R.drawable.ic_person_outline_24,
+        labelStringRes = R.string.main_students_tab_title,
+    ),
+    SUBJECT_LIST(
+        iconActiveRes = R.drawable.ic_book_fill_24,
+        iconInactiveRes = R.drawable.ic_book_outline_24,
+        labelStringRes = R.string.main_subjects_tab_title,
+    ),
+}
+
 data class MainScreenState(
+    val tab: MainScreenDestination = MainScreenDestination.STUDENT_LIST,
     val students: List<Student> = emptyList(),
 )
 
@@ -137,6 +231,10 @@ class MainScreenViewModel(
     private val _state = MutableStateFlow(MainScreenState())
 
     val state: StateFlow<MainScreenState> = _state.asStateFlow()
+
+    fun navigateTo(destination: MainScreenDestination) {
+        _state.value = _state.value.copy(tab = destination)
+    }
 
     init {
         observeStudentList()

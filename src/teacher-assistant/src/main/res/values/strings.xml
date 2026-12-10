@@ -5,11 +5,13 @@
     <string name="edit">Edit</string>
     <string name="save">Save</string>
 
-    <string name="main_student_list_title">Students</string>
-    <string name="main_add_student">Add student</string>
-
     <string name="grade_points_format">%1$d pts</string>
 
+    <string name="main_student_list_title">Students</string>
+    <string name="main_add_student">Add student</string>
+    <string name="main_add_subject">Add subject</string>
+    <string name="main_students_tab_title">Students</string>
+    <string name="main_subjects_tab_title">Subjects</string>
     <string name="create_student_form_title">Create student</string>
     <string name="create_student_first_name_label">First name</string>
     <string name="create_student_first_name_placeholder">Toby</string>
