@@ -44,8 +44,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun CreateStudentScreen(
-    onStudentSave: (Student.Id) -> Unit,
     onDismissClick: () -> Unit,
+    onStudentSave: (Student.Id) -> Unit,
     viewModel: CreateStudentScreenViewModel = viewModel(
         factory = CreateStudentScreenViewModel.create { onStudentSave(it.id) },
     ),

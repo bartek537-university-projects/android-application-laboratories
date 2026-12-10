@@ -1,7 +1,8 @@
 package com.example.assistant
 
 import androidx.compose.runtime.Composable
-import androidx.navigation3.runtime.NavBackStack
+import androidx.compose.runtime.remember
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -34,7 +35,7 @@ fun AppNavigation() {
         },
         entryDecorators = listOf(),
         sceneStrategies = listOf(
-
+            remember { DialogSceneStrategy() },
         ),
         entryProvider = entryProvider {
             entry<Main> {
@@ -47,25 +48,37 @@ fun AppNavigation() {
                     },
                 )
             }
-            entry<CreateStudentForm>(metadata = DialogSceneStrategy.dialog()) {
+            entry<CreateStudentForm>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) {
                 CreateStudentScreen(
                     onStudentSave = { studentId ->
-                        backstack.replace(StudentProfile(studentId.value))
+                        backstack.removeLastOrNull()
+                        backstack.add(StudentProfile(studentId.value))
                     },
                     onDismissClick = {
-                        backstack.removeAt(backstack.lastIndex)
+                        backstack.removeLastOrNull()
                     },
                 )
             }
             entry<StudentProfile> { key ->
                 StudentProfileScreen(
                     studentId = Student.Id(value = key.studentId),
+                    onBackClick = {
+                        backstack.removeLastOrNull()
+                    },
                     onEditStudentClick = { studentId ->
                         // TODO: EditStudentForm + pass student id.
                         backstack.add(CreateStudentForm)
                     },
-                    onStudentDelete = {
-                        // TODO: .popUpTo(Main)?
+                    onStudentDeleted = {
+                        backstack.clear()
+                        backstack.add(Main)
                     },
                     onAssignSubjectClick = { studentId ->
                         // TODO: Open assignment dialog.
@@ -74,9 +87,4 @@ fun AppNavigation() {
             }
         },
     )
-}
-
-private fun NavBackStack<NavKey>.replace(replacement: NavKey) {
-    removeAt(lastIndex)
-    add(replacement)
 }

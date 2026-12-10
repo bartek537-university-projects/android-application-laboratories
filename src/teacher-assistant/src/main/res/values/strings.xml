@@ -2,6 +2,7 @@
     <string name="app_name">Teacher Assistant</string>
 
     <string name="back">Back</string>
+    <string name="edit">Edit</string>
     <string name="save">Save</string>
 
     <string name="main_student_list_title">Students</string>
@@ -19,5 +20,10 @@
     <string name="error_invalid_name_characters">Field contains invalid characters.</string>
     <string name="error_invalid_name_length">Field must contain between %1$d and %2$d characters.</string>
     <string name="error_invalid_album_format">Field must contain valid album number (e.g. xy123).</string>
+    <string name="assign_subjects_title">Assign subjects</string>
+    <string name="student_profile_menu_options">More options</string>
+    <string name="student_profile_delete">Delete student</string>
+    <string name="student_profile_subjects">Subjects</string>
+    <string name="student_profile_assign_subject">Assign</string>
 
 </resources>
