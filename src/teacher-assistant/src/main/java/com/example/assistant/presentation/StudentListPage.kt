@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.assistant.domain.model.Student
+import com.example.assistant.presentation.components.Monogram
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockStudent
 
@@ -156,27 +157,4 @@ private fun Modifier.clipToSection(
     )
 
     return clip(shape)
-}
-
-@Composable
-private fun Monogram(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    val initials = text.take(2)
-
-    Box(
-        modifier = modifier
-            .size(40.dp)
-            .clip(RoundedCornerShape(100))
-            .background(MaterialTheme.colorScheme.primary),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = initials,
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Normal,
-        )
-    }
 }
