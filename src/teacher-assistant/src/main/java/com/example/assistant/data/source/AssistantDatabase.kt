@@ -6,14 +6,17 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.example.assistant.data.source.dao.StudentDao
+import com.example.assistant.data.source.dao.SubjectDao
 import com.example.assistant.data.source.dto.StudentDto
+import com.example.assistant.data.source.dto.SubjectDto
 
 @Database(
-    entities = [StudentDto::class],
+    entities = [StudentDto::class, SubjectDto::class],
     version = 1,
 )
 abstract class AssistantDatabase : RoomDatabase() {
     abstract fun studentDao(): StudentDao
+    abstract fun subjectDao(): SubjectDao
 
     companion object {
         const val NAME = "assistant-db"
