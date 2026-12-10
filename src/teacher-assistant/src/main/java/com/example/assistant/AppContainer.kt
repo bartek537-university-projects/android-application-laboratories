@@ -13,6 +13,7 @@ import com.example.assistant.domain.usecase.CreateStudentUseCase
 import com.example.assistant.domain.usecase.DeleteStudentUseCase
 import com.example.assistant.domain.usecase.GetStudentListUseCase
 import com.example.assistant.domain.usecase.GetStudentUseCase
+import com.example.assistant.domain.usecase.GetSubjectListUseCase
 
 interface AppContainer {
     val studentRepository: StudentRepository
@@ -22,6 +23,7 @@ interface AppContainer {
     val getStudentUseCase: GetStudentUseCase
     val createStudentUseCase: CreateStudentUseCase
     val deleteStudentUseCase: DeleteStudentUseCase
+    val getSubjectListUseCase: GetSubjectListUseCase
 }
 
 fun CreationExtras.getContainer(): AppContainer {
@@ -47,4 +49,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
         get() = CreateStudentUseCase(studentRepository)
     override val deleteStudentUseCase: DeleteStudentUseCase
         get() = DeleteStudentUseCase(studentRepository)
+    override val getSubjectListUseCase: GetSubjectListUseCase
+        get() = GetSubjectListUseCase(subjectRepository)
 }
