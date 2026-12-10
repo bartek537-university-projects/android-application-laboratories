@@ -6,4 +6,5 @@ import kotlinx.coroutines.flow.Flow
 interface SubjectRepository {
     suspend fun getAll(): List<Subject>
     fun observeAll(): Flow<List<Subject>>
+    suspend fun upsert(subject: Subject)
 }
