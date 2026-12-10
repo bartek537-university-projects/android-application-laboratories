@@ -11,6 +11,6 @@ class LocalTimeConverter {
 
     @ColumnTypeConverter
     fun toLocalTime(secondOfDay: Long?): LocalTime? {
-        return secondOfDay?.let { LocalTime.ofSecondOfDay(it) }
+        return secondOfDay?.let { LocalTime.ofNanoOfDay(it) }
     }
 }
