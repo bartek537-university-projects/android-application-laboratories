@@ -10,6 +10,7 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Student
 import com.example.assistant.presentation.CreateStudentScreen
+import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
 import kotlinx.serialization.Serializable
@@ -20,6 +21,9 @@ data object Main : NavKey
 
 @Serializable
 data object CreateStudentForm : NavKey
+
+@Serializable
+data object CreateSubjectForm : NavKey
 
 @Serializable
 data class StudentProfile(val studentId: Uuid) : NavKey
@@ -50,7 +54,7 @@ fun AppNavigation() {
                         backstack.add(CreateStudentForm)
                     },
                     onAddSubjectClick = {
-                        // TODO:
+                        backstack.add(CreateSubjectForm)
                     },
                 )
             }
@@ -66,6 +70,24 @@ fun AppNavigation() {
                     onStudentSave = { studentId ->
                         backstack.removeLastOrNull()
                         backstack.add(StudentProfile(studentId.value))
+                    },
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<CreateSubjectForm>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) {
+                CreateSubjectScreen(
+                    onSubjectSave = { subjectId ->
+                        backstack.removeLastOrNull()
+//                        backstack.add(SubjectProfile(subjectId.value))
                     },
                     onDismissClick = {
                         backstack.removeLastOrNull()

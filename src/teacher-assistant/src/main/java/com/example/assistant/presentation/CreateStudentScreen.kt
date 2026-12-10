@@ -253,17 +253,15 @@ class CreateStudentScreenViewModel(
 
     val state: StateFlow<CreateStudentScreenState> = _state.asStateFlow()
 
-    private var saveStudentJob: Job? = null
-
     fun onSaveStudent() {
-        saveStudentJob?.cancel()
-
         if (!validateAllFields()) {
             return
         }
 
-        saveStudentJob = viewModelScope.launch {
-            val student = createStudentUseCase()
+        viewModelScope.launch {
+            val student = with(_state.value) {
+                createStudentUseCase(firstName.text, lastName.text, albumNumber.text)
+            }
             onStudentSave(student)
         }
     }
