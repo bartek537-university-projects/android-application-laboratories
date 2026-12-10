@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.assistant.domain.model.Student
 import com.example.assistant.presentation.design.AppTheme
-import com.example.assistant.presentation.shared.createSampleStudent
+import com.example.assistant.presentation.shared.createMockStudent
 
 @Composable
 fun StudentListPage(
@@ -44,8 +44,8 @@ private fun StudentListPagePreview() {
     AppTheme {
         StudentListPage(
             students = listOf(
-                createSampleStudent(),
-                createSampleStudent(),
+                createMockStudent(),
+                createMockStudent(),
             ),
             onStudentClick = {},
         )

@@ -54,7 +54,8 @@ import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
-import com.example.assistant.presentation.shared.createSampleStudent
+import com.example.assistant.presentation.shared.createMockStudent
+import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -127,7 +128,7 @@ private fun StudentProfileScreenContent(
 private fun StudentProfileScreenContentPreview() {
     AppTheme {
         StudentProfileScreenContent(
-            student = createSampleStudent(),
+            student = createMockStudent(),
             onBackClick = {},
             onEditStudentClick = {},
             onDeleteStudentClick = {},
@@ -269,7 +270,7 @@ private fun StudentProfileSubjectList(
     ) {
         items(listOf(1, 2, 3, 4)) { subject ->
             StudentProfileSubjectListItem(
-                subject = Subject(id = Subject.Id()),
+                subject = createMockSubject(),
                 onClick = {},
             )
         }
@@ -284,7 +285,7 @@ private fun StudentProfileSubjectListItem(
     ListItem(
         onClick = onClick,
         content = {
-            Text(subject.name)
+            Text(subject.name.value)
         },
         supportingContent = {
             FlowRow(
