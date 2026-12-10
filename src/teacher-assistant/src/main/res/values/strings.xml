@@ -1,6 +1,21 @@
 <resources>
     <string name="app_name">Teacher Assistant</string>
 
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+
     <string name="main_student_list_title">Students</string>
     <string name="main_add_student">Add student</string>
+
+    <string name="create_student_form_title">Create student</string>
+    <string name="create_student_first_name_label">First name</string>
+    <string name="create_student_first_name_placeholder">Toby</string>
+    <string name="create_student_last_name_label">Last name</string>
+    <string name="create_student_last_name_placeholder">Smith</string>
+    <string name="create_student_album_number_label">Album number</string>
+    <string name="create_student_album_number_placeholder">ts430295</string>
+    <string name="error_invalid_name_characters">Field contains invalid characters.</string>
+    <string name="error_invalid_name_length">Field must contain between %1$d and %2$d characters.</string>
+    <string name="error_invalid_album_format">Field must contain valid album number (e.g. xy123).</string>
+
 </resources>

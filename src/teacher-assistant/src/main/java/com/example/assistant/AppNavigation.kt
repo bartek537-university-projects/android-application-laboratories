@@ -1,6 +1,7 @@
 package com.example.assistant
 
 import androidx.compose.runtime.Composable
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -49,7 +50,10 @@ fun AppNavigation() {
             entry<CreateStudentForm>(metadata = DialogSceneStrategy.dialog()) {
                 CreateStudentScreen(
                     onStudentSave = { studentId ->
-                        backstack.add(StudentProfile(studentId.value)) // TODO: .replaceLast?
+                        backstack.replace(StudentProfile(studentId.value))
+                    },
+                    onDismissClick = {
+                        backstack.removeAt(backstack.lastIndex)
                     },
                 )
             }
@@ -70,4 +74,9 @@ fun AppNavigation() {
             }
         },
     )
+}
+
+private fun NavBackStack<NavKey>.replace(replacement: NavKey) {
+    removeAt(lastIndex)
+    add(replacement)
 }
