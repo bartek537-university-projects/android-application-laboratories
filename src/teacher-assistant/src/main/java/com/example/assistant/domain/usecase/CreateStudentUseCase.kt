@@ -8,9 +8,7 @@ class CreateStudentUseCase(
 ) {
 
     suspend operator fun invoke(): Student {
-        val student = Student(
-            id = Student.Id()
-        )
+        val student = TODO()
 
         studentRepository.upsert(student)
 

@@ -31,6 +31,7 @@ import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.usecase.GetStudentListUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.shared.createSampleStudent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -105,7 +106,7 @@ private fun MainScreenContentPreview() {
     AppTheme {
         MainScreenContent(
             students = listOf(
-                Student(id = Student.Id()),
+                createSampleStudent(),
             ),
             tab = MainScreenDestination.STUDENT_LIST,
             onNavigate = {},

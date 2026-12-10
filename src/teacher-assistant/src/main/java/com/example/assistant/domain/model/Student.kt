@@ -6,9 +6,9 @@ import kotlin.uuid.Uuid
 
 data class Student(
     val id: Id,
-    val firstName: Name = Name("Toby"),
-    val lastName: Name = Name("Smith"),
-    val albumNumber: Album = Album("ts430296"),
+    val firstName: Name,
+    val lastName: Name,
+    val albumNumber: Album,
 ) {
     @JvmInline
     value class Id(

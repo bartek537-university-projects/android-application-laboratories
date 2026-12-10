@@ -54,6 +54,7 @@ import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.shared.createSampleStudent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -126,7 +127,7 @@ private fun StudentProfileScreenContent(
 private fun StudentProfileScreenContentPreview() {
     AppTheme {
         StudentProfileScreenContent(
-            student = Student(id = Student.Id()),
+            student = createSampleStudent(),
             onBackClick = {},
             onEditStudentClick = {},
             onDeleteStudentClick = {},
