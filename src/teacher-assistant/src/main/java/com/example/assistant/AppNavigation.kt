@@ -43,6 +43,9 @@ fun AppNavigation() {
                     onStudentClick = { studentId ->
                         backstack.add(StudentProfile(studentId.value))
                     },
+                    onSubjectClick = { subjectId ->
+
+                    },
                     onAddStudentClick = {
                         backstack.add(CreateStudentForm)
                     },

@@ -5,6 +5,14 @@
     <string name="edit">Edit</string>
     <string name="save">Save</string>
 
+    <string name="every_monday">Mondays</string>
+    <string name="every_tuesday">Tuesdays</string>
+    <string name="every_wednesday">Wednesdays</string>
+    <string name="every_thursday">Thursdays</string>
+    <string name="every_friday">Fridays</string>
+    <string name="every_saturday">Saturdays</string>
+    <string name="every_sunday">Sundays</string>
+
     <string name="grade_points_format">%1$d pts</string>
 
     <string name="main_student_list_title">Students</string>
@@ -27,5 +35,6 @@
     <string name="student_profile_delete">Delete student</string>
     <string name="student_profile_subjects">Subjects</string>
     <string name="student_profile_assign_subject">Assign</string>
+    <string name="subject_list_supporting_text">%1$s, %2$s - %3$s</string>
 
 </resources>

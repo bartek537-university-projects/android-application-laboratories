@@ -28,10 +28,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.R
 import com.example.assistant.domain.model.Student
+import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.usecase.GetStudentListUseCase
+import com.example.assistant.domain.usecase.GetSubjectListUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockStudent
+import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +45,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainScreen(
     onStudentClick: (Student.Id) -> Unit,
+    onSubjectClick: (Subject.Id) -> Unit,
     onAddStudentClick: () -> Unit,
     onAddSubjectClick: () -> Unit,
     viewModel: MainScreenViewModel = viewModel(factory = MainScreenViewModel.Factory),
@@ -50,6 +54,7 @@ fun MainScreen(
 
     MainScreenContent(
         students = state.students,
+        subjects = state.subjects,
         tab = state.tab,
         onNavigate = viewModel::navigateTo,
         onAddStudentClick = onAddStudentClick,
@@ -57,17 +62,22 @@ fun MainScreen(
         onStudentClick = {
             onStudentClick(it.id)
         },
+        onSubjectClick = {
+            onSubjectClick(it.id)
+        },
     )
 }
 
 @Composable
 private fun MainScreenContent(
     students: List<Student>,
+    subjects: List<Subject>,
     tab: MainScreenDestination,
     onNavigate: (MainScreenDestination) -> Unit,
     onAddStudentClick: () -> Unit,
     onAddSubjectClick: () -> Unit,
     onStudentClick: (Student) -> Unit,
+    onSubjectClick: (Subject) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -95,7 +105,11 @@ private fun MainScreenContent(
                 onStudentClick = onStudentClick,
                 modifier = Modifier.padding(padding),
             )
-            MainScreenDestination.SUBJECT_LIST -> Text("Nothing yet.")
+            MainScreenDestination.SUBJECT_LIST -> SubjectListPage(
+                subjects = subjects,
+                onSubjectClick = onSubjectClick,
+                modifier = Modifier.padding(padding),
+            )
         }
     }
 }
@@ -108,11 +122,15 @@ private fun MainScreenContentPreview() {
             students = listOf(
                 createMockStudent(),
             ),
-            tab = MainScreenDestination.STUDENT_LIST,
+            subjects = listOf(
+                createMockSubject(),
+            ),
+            tab = MainScreenDestination.SUBJECT_LIST,
             onNavigate = {},
             onAddStudentClick = {},
             onAddSubjectClick = {},
             onStudentClick = {},
+            onSubjectClick = {},
         )
     }
 }
@@ -213,17 +231,19 @@ enum class MainScreenDestination(
 data class MainScreenState(
     val tab: MainScreenDestination = MainScreenDestination.STUDENT_LIST,
     val students: List<Student> = emptyList(),
+    val subjects: List<Subject> = emptyList(),
 )
 
 class MainScreenViewModel(
     private val getStudentListUseCase: GetStudentListUseCase,
+    private val getSubjectListUseCase: GetSubjectListUseCase,
 ) : ViewModel() {
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 with(getContainer()) {
-                    MainScreenViewModel(getStudentListUseCase)
+                    MainScreenViewModel(getStudentListUseCase, getSubjectListUseCase)
                 }
             }
         }
@@ -239,9 +259,11 @@ class MainScreenViewModel(
 
     init {
         observeStudentList()
+        observeSubjectList()
     }
 
     private var observeStudentListJob: Job? = null
+    private var observeSubjectListJob: Job? = null
 
     fun observeStudentList() {
         observeStudentListJob?.cancel()
@@ -250,6 +272,18 @@ class MainScreenViewModel(
             getStudentListUseCase().collect { students ->
                 _state.update {
                     it.copy(students = students)
+                }
+            }
+        }
+    }
+
+    fun observeSubjectList() {
+        observeSubjectListJob?.cancel()
+
+        observeSubjectListJob = viewModelScope.launch {
+            getSubjectListUseCase().collect { subjects ->
+                _state.update {
+                    it.copy(subjects = subjects)
                 }
             }
         }
