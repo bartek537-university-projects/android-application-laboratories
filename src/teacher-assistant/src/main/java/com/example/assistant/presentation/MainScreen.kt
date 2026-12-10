@@ -101,19 +101,19 @@ class MainScreenViewModel(
     val state: StateFlow<MainScreenState> = _state.asStateFlow()
 
     init {
-        onRefreshStudentList()
+        observeStudentList()
     }
 
-    private var refreshStudentListJob: Job? = null
+    private var observeStudentListJob: Job? = null
 
-    fun onRefreshStudentList() {
-        refreshStudentListJob?.cancel()
+    fun observeStudentList() {
+        observeStudentListJob?.cancel()
 
-        refreshStudentListJob = viewModelScope.launch {
-            val students = getStudentListUseCase()
-
-            _state.update {
-                it.copy(students = students)
+        observeStudentListJob = viewModelScope.launch {
+            getStudentListUseCase().collect { students ->
+                _state.update {
+                    it.copy(students = students)
+                }
             }
         }
     }

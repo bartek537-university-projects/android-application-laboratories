@@ -2,12 +2,13 @@ package com.example.assistant.domain.usecase
 
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.repository.StudentRepository
+import kotlinx.coroutines.flow.Flow
 
 class GetStudentListUseCase(
     private val studentRepository: StudentRepository,
 ) {
 
-    suspend operator fun invoke(): List<Student> {
-        return studentRepository.getAll()
+    operator fun invoke(): Flow<List<Student>> {
+        return studentRepository.observeAll()
     }
 }

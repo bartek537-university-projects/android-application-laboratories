@@ -5,6 +5,7 @@ import androidx.room3.Delete
 import androidx.room3.Query
 import androidx.room3.Upsert
 import com.example.assistant.data.source.dto.StudentDto
+import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.Uuid
 
 @Dao
@@ -12,6 +13,9 @@ interface StudentDao {
 
     @Query("SELECT * FROM student")
     suspend fun getAll(): List<StudentDto>
+
+    @Query("SELECT * FROM student")
+    fun observeAll(): Flow<List<StudentDto>>
 
     @Query("SELECT * FROM student WHERE student_id = :studentId LIMIT 1")
     suspend fun findSingleById(studentId: Uuid): StudentDto?
