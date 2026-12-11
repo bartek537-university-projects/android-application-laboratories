@@ -56,7 +56,6 @@ import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,7 +115,7 @@ private fun StudentProfileScreenContent(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             StudentProfileSubjectListHeader(
-                onAssignSubjectClick = onAssignSubjectClick
+                onAssignSubjectClick = onAssignSubjectClick,
             )
             StudentProfileSubjectList()
         }
@@ -214,7 +213,7 @@ private fun StudentProfileDropdownMenu(
                     },
                     text = {
                         Text(
-                            text = stringResource(R.string.student_profile_delete)
+                            text = stringResource(R.string.student_profile_delete),
                         )
                     },
                     onClick = onDeleteClick,
@@ -345,13 +344,8 @@ class StudentProfileScreenViewModel(
         onRefreshStudentProfile()
     }
 
-    private var refreshStudentProfileJob: Job? = null
-    private var deleteStudentJob: Job? = null
-
     fun onRefreshStudentProfile() {
-        refreshStudentProfileJob?.cancel()
-
-        refreshStudentProfileJob = viewModelScope.launch {
+        viewModelScope.launch {
             val profile = getStudentUseCase(studentId)
 
             _state.update {
@@ -361,9 +355,7 @@ class StudentProfileScreenViewModel(
     }
 
     fun onDeleteStudent() {
-        deleteStudentJob?.cancel()
-
-        deleteStudentJob = viewModelScope.launch {
+        viewModelScope.launch {
             deleteStudentUseCase(studentId)
             onStudentDelete.invoke()
         }

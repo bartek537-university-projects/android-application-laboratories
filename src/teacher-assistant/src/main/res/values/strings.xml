@@ -37,5 +37,8 @@
     <string name="student_profile_assign_subject">Assign</string>
     <string name="subject_list_supporting_text">%1$s, %2$s - %3$s</string>
     <string name="create_subject_form_title">Create subject</string>
+    <string name="subject_profile_delete">Delete subject</string>
+    <string name="subject_profile_students">Students</string>
+    <string name="subject_profile_assign_student">Assign</string>
 
 </resources>

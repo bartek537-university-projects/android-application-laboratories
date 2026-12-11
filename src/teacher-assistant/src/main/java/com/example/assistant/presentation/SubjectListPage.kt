@@ -100,7 +100,7 @@ private fun SubjectListItem(
 }
 
 @Composable
-private fun getSubjectOccurrenceLabel(subject: Subject): String = with(subject) {
+fun getSubjectOccurrenceLabel(subject: Subject): String = with(subject) {
     val resources = LocalResources.current
 
     val label = remember(subject, resources) {

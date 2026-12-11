@@ -9,10 +9,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Student
+import com.example.assistant.domain.model.Subject
 import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
+import com.example.assistant.presentation.SubjectProfileScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -27,6 +29,9 @@ data object CreateSubjectForm : NavKey
 
 @Serializable
 data class StudentProfile(val studentId: Uuid) : NavKey
+
+@Serializable
+data class SubjectProfile(val subjectId: Uuid) : NavKey
 
 @Composable
 fun AppNavigation() {
@@ -48,7 +53,7 @@ fun AppNavigation() {
                         backstack.add(StudentProfile(studentId.value))
                     },
                     onSubjectClick = { subjectId ->
-
+                        backstack.add(SubjectProfile(subjectId.value))
                     },
                     onAddStudentClick = {
                         backstack.add(CreateStudentForm)
@@ -109,6 +114,25 @@ fun AppNavigation() {
                         backstack.add(Main)
                     },
                     onAssignSubjectClick = { studentId ->
+                        // TODO: Open assignment dialog.
+                    },
+                )
+            }
+            entry<SubjectProfile> { key ->
+                SubjectProfileScreen(
+                    subjectId = Subject.Id(value = key.subjectId),
+                    onBackClick = {
+                        backstack.removeLastOrNull()
+                    },
+                    onEditSubjectClick = { subjectId ->
+                        // TODO: EditSubjectForm + pass subject id.
+                        backstack.add(CreateSubjectForm)
+                    },
+                    onSubjectDeleted = {
+                        backstack.clear()
+                        backstack.add(Main)
+                    },
+                    onAssignStudentClick = { subjectId ->
                         // TODO: Open assignment dialog.
                     },
                 )
