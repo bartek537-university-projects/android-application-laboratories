@@ -21,9 +21,18 @@ class RoomSubjectRepository(
         return subjectDao.observeAll().map { it.toDomain() }
     }
 
+    override suspend fun findSingleById(subjectId: Subject.Id): Subject? {
+        return subjectDao.findSingleById(subjectId.value)?.toDomain()
+    }
+
     override suspend fun upsert(subject: Subject) {
         val entity = subject.toEntity()
         subjectDao.upsert(entity)
+    }
+
+    override suspend fun delete(subject: Subject) {
+        val entity = subject.toEntity()
+        subjectDao.delete(entity)
     }
 }
 
