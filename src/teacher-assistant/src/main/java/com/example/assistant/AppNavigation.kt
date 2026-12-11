@@ -3,6 +3,7 @@ package com.example.assistant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -42,7 +43,9 @@ fun AppNavigation() {
         onBack = {
             backstack.removeLastOrNull()
         },
-        entryDecorators = listOf(),
+        entryDecorators = listOf(
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
         sceneStrategies = listOf(
             remember { DialogSceneStrategy() },
         ),
