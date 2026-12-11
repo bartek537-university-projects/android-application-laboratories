@@ -3,10 +3,14 @@ package com.example.assistant
 import android.content.Context
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.example.assistant.data.repository.RoomEnrollmentRepository
+import com.example.assistant.data.repository.RoomGradeRepository
 import com.example.assistant.data.repository.RoomStudentRepository
 import com.example.assistant.data.repository.RoomSubjectRepository
 import com.example.assistant.data.source.AssistantDatabase
 import com.example.assistant.data.source.createAssistantDatabase
+import com.example.assistant.domain.repository.EnrollmentRepository
+import com.example.assistant.domain.repository.GradeRepository
 import com.example.assistant.domain.repository.StudentRepository
 import com.example.assistant.domain.repository.SubjectRepository
 import com.example.assistant.domain.usecase.CreateStudentUseCase
@@ -19,6 +23,8 @@ import com.example.assistant.domain.usecase.GetSubjectListUseCase
 import com.example.assistant.domain.usecase.GetSubjectUseCase
 
 interface AppContainer {
+    val enrollmentRepository: EnrollmentRepository
+    val gradeRepository: GradeRepository
     val studentRepository: StudentRepository
     val subjectRepository: SubjectRepository
 
@@ -40,6 +46,12 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     private val database: AssistantDatabase = createAssistantDatabase(context)
 
+    override val enrollmentRepository: EnrollmentRepository by lazy {
+        RoomEnrollmentRepository(database.enrollmentDao())
+    }
+    override val gradeRepository: GradeRepository by lazy {
+        RoomGradeRepository(database.gradeDao())
+    }
     override val studentRepository: StudentRepository by lazy {
         RoomStudentRepository(database.studentDao())
     }
