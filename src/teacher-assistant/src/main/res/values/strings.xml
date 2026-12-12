@@ -41,5 +41,6 @@
     <string name="subject_profile_students">Students</string>
     <string name="subject_profile_assign_student">Assign</string>
     <string name="assign_subject_students_title">Add students</string>
+    <string name="assign_student_subjects_title">Assign subjects</string>
 
 </resources>

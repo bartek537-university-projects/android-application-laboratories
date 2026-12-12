@@ -65,7 +65,7 @@ fun AssignSubjectStudentsScreen(
 
     AssignSubjectStudentsScreenContent(
         subject = state.subject,
-        assignments = state.students,
+        assignments = state.assignments,
         onAssignmentChange = { studentId, isAssigned ->
             viewModel.assignStudent(studentId, isAssigned)
         },
@@ -262,12 +262,12 @@ data class StudentAssignment(
     val isSelected: Boolean,
 
     /** Whether the student is already enrolled in the subject. */
-    val isEnrolled: Boolean = true,
+    val isEnrolled: Boolean = false,
 )
 
 data class AssignSubjectStudentsScreenState(
     val subject: Subject? = null,
-    val students: List<StudentAssignment> = emptyList(),
+    val assignments: List<StudentAssignment> = emptyList(),
 )
 
 class AssignSubjectStudentsScreenViewModel(
@@ -319,13 +319,13 @@ class AssignSubjectStudentsScreenViewModel(
                 )
             }
             _state.update {
-                it.copy(students = students)
+                it.copy(assignments = students)
             }
         }
     }
 
     fun assignStudent(studentId: Student.Id, isAssigned: Boolean) {
-        val assignment = _state.value.students.firstOrNull {
+        val assignment = _state.value.assignments.firstOrNull {
             it.student.id == studentId
         }
 
@@ -337,7 +337,8 @@ class AssignSubjectStudentsScreenViewModel(
         }
 
         _state.update { state ->
-            val students = state.students.map {
+            val assignments = state.assignments.map {
+                // Rewrite only the changed student.
                 if (it.student.id != studentId) {
                     return@map it
                 }
@@ -347,13 +348,13 @@ class AssignSubjectStudentsScreenViewModel(
             }
 
             state.copy(
-                students = students,
+                assignments = assignments,
             )
         }
     }
 
     fun save() {
-        val studentsToAssign = _state.value.students //
+        val studentsToAssign = _state.value.assignments //
             .filter { it.isSelected && !it.isEnrolled } //
             .map { it.student }
 

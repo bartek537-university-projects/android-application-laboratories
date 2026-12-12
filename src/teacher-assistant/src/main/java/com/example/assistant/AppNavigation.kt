@@ -11,6 +11,7 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
+import com.example.assistant.presentation.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.AssignSubjectStudentsScreen
 import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
@@ -34,6 +35,9 @@ data class StudentProfile(val studentId: Uuid) : NavKey
 
 @Serializable
 data class SubjectProfile(val subjectId: Uuid) : NavKey
+
+@Serializable
+data class AssignStudentSubjects(val studentId: Uuid) : NavKey
 
 @Serializable
 data class AssignSubjectStudents(val subjectId: Uuid) : NavKey
@@ -121,7 +125,7 @@ fun AppNavigation() {
                         backstack.add(Main)
                     },
                     onAssignSubjectClick = { studentId ->
-                        // TODO: Open assignment dialog.
+                        backstack.add(AssignStudentSubjects(studentId.value))
                     },
                 )
             }
@@ -141,7 +145,24 @@ fun AppNavigation() {
                     },
                     onAssignStudentClick = { subjectId ->
                         backstack.add(AssignSubjectStudents(subjectId.value))
-                        // TODO: Open assignment dialog.
+                    },
+                )
+            }
+            entry<AssignStudentSubjects>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                AssignStudentSubjectsScreen(
+                    studentId = Student.Id(value = key.studentId),
+                    onSubjectsAssign = {
+                        backstack.removeLastOrNull()
+                    },
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
                     },
                 )
             }
@@ -160,7 +181,7 @@ fun AppNavigation() {
                     },
                     onDismissClick = {
                         backstack.removeLastOrNull()
-                    }
+                    },
                 )
             }
         },
