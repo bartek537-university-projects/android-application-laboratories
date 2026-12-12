@@ -6,6 +6,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import com.example.assistant.data.source.dto.EnrollmentDto
+import com.example.assistant.data.source.dto.aggregates.StudentEnrollmentDto
 import com.example.assistant.data.source.dto.aggregates.SubjectEnrollmentDto
 import kotlin.uuid.Uuid
 
@@ -27,6 +28,22 @@ interface EnrollmentDao {
     """
     )
     suspend fun getAllSubjectEnrollments(subjectId: Uuid): List<SubjectEnrollmentDto>
+
+    @Query(
+        """
+        SELECT
+            subject.*,
+            EXISTS(
+                SELECT 1
+                FROM enrollment
+                WHERE
+                    enrollment.student_id == :studentId
+                    AND enrollment.subject_id == subject.subject_id
+            ) AS is_enrolled
+        FROM subject
+        """
+    )
+    suspend fun getAllStudentEnrollments(studentId: Uuid): List<StudentEnrollmentDto>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(enrollment: EnrollmentDto)

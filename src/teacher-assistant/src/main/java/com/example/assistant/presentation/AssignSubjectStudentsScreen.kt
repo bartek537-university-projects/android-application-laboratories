@@ -311,11 +311,11 @@ class AssignSubjectStudentsScreenViewModel(
             val enrollments = getSubjectEnrollmentsUseCase(
                 subjectId = subjectId,
             )
-            val students = enrollments.map { enrollment ->
+            val students = enrollments.map {
                 StudentAssignment(
-                    student = enrollment.student,
-                    isSelected = enrollment.isEnrolled,
-                    isEnrolled = enrollment.isEnrolled,
+                    student = it.student,
+                    isSelected = it.isEnrolled,
+                    isEnrolled = it.isEnrolled,
                 )
             }
             _state.update {

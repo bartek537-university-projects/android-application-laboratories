@@ -36,11 +36,15 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.R
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
+import com.example.assistant.domain.usecase.EnrollStudentUseCase
+import com.example.assistant.domain.usecase.GetStudentEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -262,6 +266,8 @@ class AssignStudentSubjectsScreenViewModel(
     private val studentId: Student.Id,
     private val onSubjectsAssign: () -> Unit,
     private val getStudentUseCase: GetStudentUseCase,
+    private val getStudentEnrollmentsUseCase: GetStudentEnrollmentsUseCase,
+    private val enrollStudentUseCase: EnrollStudentUseCase,
 ) : ViewModel() {
 
     companion object {
@@ -272,6 +278,8 @@ class AssignStudentSubjectsScreenViewModel(
                         studentId = studentId,
                         onSubjectsAssign = onSubjectsAssign,
                         getStudentUseCase = getStudentUseCase,
+                        getStudentEnrollmentsUseCase = getStudentEnrollmentsUseCase,
+                        enrollStudentUseCase = enrollStudentUseCase,
                     )
                 }
             }
@@ -289,6 +297,21 @@ class AssignStudentSubjectsScreenViewModel(
             )
             _state.update {
                 it.copy(student = student)
+            }
+        }
+        viewModelScope.launch {
+            val enrollments = getStudentEnrollmentsUseCase(
+                studentId = studentId,
+            )
+            val subjects = enrollments.map {
+                SubjectAssignment(
+                    subject = it.subject,
+                    isSelected = it.isEnrolled,
+                    isEnrolled = it.isEnrolled,
+                )
+            }
+            _state.update {
+                it.copy(assignments = subjects)
             }
         }
     }
@@ -311,7 +334,7 @@ class AssignStudentSubjectsScreenViewModel(
                     return@map it
                 }
                 assignment.copy(
-                    isSelected = true,
+                    isSelected = isAssigned,
                 )
             }
 
@@ -326,7 +349,11 @@ class AssignStudentSubjectsScreenViewModel(
             .filter { it.isSelected && !it.isEnrolled }.map { it.subject }
 
         viewModelScope.launch {
-            // TODO
+            subjectsToAssign.map { subject ->
+                async {
+                    enrollStudentUseCase(studentId, subject.id)
+                }
+            }.awaitAll()
 
             onSubjectsAssign()
         }
