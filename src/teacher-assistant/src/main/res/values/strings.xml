@@ -40,5 +40,6 @@
     <string name="subject_profile_delete">Delete subject</string>
     <string name="subject_profile_students">Students</string>
     <string name="subject_profile_assign_student">Assign</string>
+    <string name="assign_subject_students_title">Add students</string>
 
 </resources>

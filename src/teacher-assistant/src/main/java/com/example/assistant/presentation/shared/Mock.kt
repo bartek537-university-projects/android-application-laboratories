@@ -16,7 +16,7 @@ fun createMockStudent() = Student(
 
 fun createMockSubject() = Subject(
     id =Subject.Id(),
-    name = Name("Android applications"),
+    name = Name("Android Applications"),
     day = DayOfWeek.FRIDAY,
     startTime = LocalTime.of(8, 0),
     endTime = LocalTime.of(12, 0),

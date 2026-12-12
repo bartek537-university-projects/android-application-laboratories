@@ -11,6 +11,7 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
+import com.example.assistant.presentation.AssignSubjectStudentsScreen
 import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.MainScreen
@@ -33,6 +34,9 @@ data class StudentProfile(val studentId: Uuid) : NavKey
 
 @Serializable
 data class SubjectProfile(val subjectId: Uuid) : NavKey
+
+@Serializable
+data class AssignSubjectStudents(val subjectId: Uuid) : NavKey
 
 @Composable
 fun AppNavigation() {
@@ -136,8 +140,27 @@ fun AppNavigation() {
                         backstack.add(Main)
                     },
                     onAssignStudentClick = { subjectId ->
+                        backstack.add(AssignSubjectStudents(subjectId.value))
                         // TODO: Open assignment dialog.
                     },
+                )
+            }
+            entry<AssignSubjectStudents>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                AssignSubjectStudentsScreen(
+                    subjectId = Subject.Id(value = key.subjectId),
+                    onStudentsAssign = {
+                        backstack.removeLastOrNull()
+                    },
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    }
                 )
             }
         },

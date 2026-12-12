@@ -100,7 +100,7 @@ private fun StudentList(
 }
 
 @Composable
-private fun StudentListHeader(
+fun StudentListHeader(
     label: String,
     modifier: Modifier = Modifier,
 ) {
@@ -138,7 +138,7 @@ private fun StudentListItem(
     )
 }
 
-private fun Modifier.clipToSection(
+fun Modifier.clipToSection(
     first: Boolean = false,
     last: Boolean = false,
     higher: Dp = 16.dp,
