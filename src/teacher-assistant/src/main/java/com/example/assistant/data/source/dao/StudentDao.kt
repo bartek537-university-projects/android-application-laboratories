@@ -14,11 +14,14 @@ interface StudentDao {
     @Query("SELECT * FROM student")
     suspend fun getAll(): List<StudentDto>
 
+    @Query("SELECT * FROM student WHERE student_id = :studentId LIMIT 1")
+    suspend fun findSingleById(studentId: Uuid): StudentDto?
+
     @Query("SELECT * FROM student")
     fun observeAll(): Flow<List<StudentDto>>
 
     @Query("SELECT * FROM student WHERE student_id = :studentId LIMIT 1")
-    suspend fun findSingleById(studentId: Uuid): StudentDto?
+    fun observeSingleById(studentId: Uuid): Flow<StudentDto?>
 
     @Upsert
     suspend fun upsert(student: StudentDto)

@@ -17,12 +17,16 @@ class RoomStudentRepository(
         return studentDao.getAll().toDomain()
     }
 
+    override suspend fun findSingleById(studentId: Student.Id): Student? {
+        return studentDao.findSingleById(studentId.value)?.toDomain()
+    }
+
     override fun observeAll(): Flow<List<Student>> {
         return studentDao.observeAll().map { it.toDomain() }
     }
 
-    override suspend fun findSingleById(studentId: Student.Id): Student? {
-        return studentDao.findSingleById(studentId.value)?.toDomain()
+    override fun observeSingleById(studentId: Student.Id): Flow<Student?> {
+        return studentDao.observeSingleById(studentId.value).map { it?.toDomain() }
     }
 
     override suspend fun upsert(student: Student) {

@@ -49,8 +49,10 @@ import com.example.assistant.R
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
+import com.example.assistant.domain.model.aggregates.SubjectWithGrades
 import com.example.assistant.domain.usecase.DeleteStudentUseCase
-import com.example.assistant.domain.usecase.GetStudentUseCase
+import com.example.assistant.domain.usecase.ObserveStudentUseCase
+import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
@@ -66,9 +68,10 @@ import kotlinx.coroutines.launch
 fun StudentProfileScreen(
     studentId: Student.Id,
     onBackClick: () -> Unit,
-    onEditStudentClick: (Student.Id) -> Unit,
+    onEditStudentClick: () -> Unit,
     onStudentDeleted: () -> Unit,
-    onAssignSubjectClick: (Student.Id) -> Unit,
+    onAssignSubjectClick: () -> Unit,
+    onSubjectClick: (Subject.Id) -> Unit,
     viewModel: StudentProfileScreenViewModel = viewModel(
         factory = StudentProfileScreenViewModel.create(studentId, onStudentDeleted),
     ),
@@ -77,26 +80,26 @@ fun StudentProfileScreen(
 
     StudentProfileScreenContent(
         student = state.student,
+        subjects = state.subjects,
         onBackClick = onBackClick,
-        onEditStudentClick = {
-            onEditStudentClick(studentId)
-        },
+        onEditStudentClick = onEditStudentClick,
         onDeleteStudentClick = {
             viewModel.onDeleteStudent()
         },
-        onAssignSubjectClick = {
-            onAssignSubjectClick(studentId)
-        },
+        onAssignSubjectClick = onAssignSubjectClick,
+        onSubjectClick = onSubjectClick,
     )
 }
 
 @Composable
 private fun StudentProfileScreenContent(
     student: Student?,
+    subjects: List<SubjectWithGrades>,
     onBackClick: () -> Unit,
     onEditStudentClick: () -> Unit,
     onDeleteStudentClick: () -> Unit,
     onAssignSubjectClick: () -> Unit,
+    onSubjectClick: (Subject.Id) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -117,7 +120,10 @@ private fun StudentProfileScreenContent(
             StudentProfileSubjectListHeader(
                 onAssignSubjectClick = onAssignSubjectClick,
             )
-            StudentProfileSubjectList()
+            StudentProfileSubjectList(
+                subjects = subjects,
+                onSubjectClick = onSubjectClick,
+            )
         }
     }
 }
@@ -128,10 +134,26 @@ private fun StudentProfileScreenContentPreview() {
     AppTheme {
         StudentProfileScreenContent(
             student = createMockStudent(),
+            subjects = listOf(
+                SubjectWithGrades(
+                    subject = createMockSubject(),
+                    grades = listOf(),
+                ),
+                SubjectWithGrades(
+                    subject = createMockSubject(),
+                    grades = listOf(
+                        Grade(
+                            id = Grade.Id(),
+                            value = Grade.Value.Numeric.FOUR_PLUS,
+                        ),
+                    ),
+                ),
+            ),
             onBackClick = {},
             onEditStudentClick = {},
             onDeleteStudentClick = {},
             onAssignSubjectClick = {},
+            onSubjectClick = {},
         )
     }
 }
@@ -259,18 +281,21 @@ private fun StudentProfileSubjectListHeader(
 
 @Composable
 private fun StudentProfileSubjectList(
-    // TODO: List of subjects with grades.
-    // TODO: Item click listener.
+    subjects: List<SubjectWithGrades>,
+    onSubjectClick: (Subject.Id) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         modifier = modifier.clip(RoundedCornerShape(16.dp)),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        items(listOf(1, 2, 3, 4)) { subject ->
+        items(subjects) {
             StudentProfileSubjectListItem(
-                subject = createMockSubject(),
-                onClick = {},
+                subject = it.subject,
+                grades = it.grades,
+                onClick = {
+                    onSubjectClick(it.subject.id)
+                },
             )
         }
     }
@@ -278,7 +303,8 @@ private fun StudentProfileSubjectList(
 
 @Composable
 private fun StudentProfileSubjectListItem(
-    subject: Subject, // TODO: Subject with grades.
+    subject: Subject,
+    grades: List<Grade>,
     onClick: () -> Unit,
 ) {
     ListItem(
@@ -287,17 +313,20 @@ private fun StudentProfileSubjectListItem(
             Text(subject.name.value)
         },
         supportingContent = {
+            if (grades.isEmpty()) {
+                Text(
+                    text = "No grades",
+                )
+                return@ListItem
+            }
+
             FlowRow(
                 maxLines = 1,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(top = 4.dp)
             ) {
-                GradeIcon(grade = Grade.Value.Numeric.FIVE)
-                GradeIcon(grade = Grade.Value.Numeric.FOUR_PLUS)
-                GradeIcon(grade = Grade.Value.Numeric.TWO)
-                GradeIcon(grade = Grade.Value.Points(23))
-                GradeIcon(grade = Grade.Value.Points(100))
-
+                grades.forEach { grade ->
+                    GradeIcon(grade.value)
+                }
             }
         },
         trailingContent = {
@@ -313,13 +342,15 @@ private fun StudentProfileSubjectListItem(
 }
 
 data class StudentProfileScreenState(
-    val student: Student? = null, // TODO: As flow.
+    val student: Student? = null,
+    val subjects: List<SubjectWithGrades> = emptyList(),
 )
 
 class StudentProfileScreenViewModel(
     private val studentId: Student.Id,
     private val onStudentDelete: () -> Unit,
-    private val getStudentUseCase: GetStudentUseCase,
+    private val observeStudentUseCase: ObserveStudentUseCase,
+    private val observeSubjectsWithGradesUseCase: ObserveSubjectsWithGradesUseCase,
     private val deleteStudentUseCase: DeleteStudentUseCase,
 ) : ViewModel() {
 
@@ -329,7 +360,9 @@ class StudentProfileScreenViewModel(
                 with(getContainer()) {
                     StudentProfileScreenViewModel(
                         studentId, onStudentDelete,
-                        getStudentUseCase, deleteStudentUseCase,
+                        observeStudentUseCase,
+                        observeSubjectsWithGradesUseCase,
+                        deleteStudentUseCase,
                     )
                 }
             }
@@ -341,15 +374,22 @@ class StudentProfileScreenViewModel(
     val state: StateFlow<StudentProfileScreenState> = _state.asStateFlow()
 
     init {
-        onRefreshStudentProfile()
-    }
-
-    fun onRefreshStudentProfile() {
         viewModelScope.launch {
-            val profile = getStudentUseCase(studentId)
+            val student = observeStudentUseCase(studentId)
 
-            _state.update {
-                it.copy(student = profile)
+            student.collect {
+                _state.update { state ->
+                    state.copy(student = it)
+                }
+            }
+        }
+        viewModelScope.launch {
+            val subjectsWithGrades = observeSubjectsWithGradesUseCase(studentId)
+
+            subjectsWithGrades.collect {
+                _state.update { state ->
+                    state.copy(subjects = it)
+                }
             }
         }
     }

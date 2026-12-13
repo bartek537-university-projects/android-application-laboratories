@@ -5,9 +5,12 @@ import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import com.example.assistant.data.source.dto.EnrollmentDto
 import com.example.assistant.data.source.dto.aggregates.StudentEnrollmentDto
 import com.example.assistant.data.source.dto.aggregates.SubjectEnrollmentDto
+import com.example.assistant.data.source.dto.aggregates.SubjectWithGradesDto
+import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.Uuid
 
 @Dao
@@ -44,6 +47,18 @@ interface EnrollmentDao {
         """
     )
     suspend fun getAllStudentEnrollments(studentId: Uuid): List<StudentEnrollmentDto>
+
+    @Transaction
+    @Query(
+        """
+        SELECT subject.*
+        FROM enrollment
+        JOIN subject
+            ON subject.subject_id = enrollment.subject_id
+        WHERE enrollment.student_id = :studentId
+        """
+    )
+    fun observeStudentsWithGradesByStudentId(studentId: Uuid): Flow<List<SubjectWithGradesDto>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(enrollment: EnrollmentDto)

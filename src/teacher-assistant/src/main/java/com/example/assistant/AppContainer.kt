@@ -21,9 +21,11 @@ import com.example.assistant.domain.usecase.EnrollStudentUseCase
 import com.example.assistant.domain.usecase.GetStudentEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetStudentListUseCase
 import com.example.assistant.domain.usecase.GetStudentUseCase
+import com.example.assistant.domain.usecase.ObserveStudentUseCase
 import com.example.assistant.domain.usecase.GetSubjectEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetSubjectListUseCase
 import com.example.assistant.domain.usecase.GetSubjectUseCase
+import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
 
 interface AppContainer {
     val enrollmentRepository: EnrollmentRepository
@@ -33,12 +35,14 @@ interface AppContainer {
 
     val getStudentListUseCase: GetStudentListUseCase
     val getStudentUseCase: GetStudentUseCase
+    val observeStudentUseCase: ObserveStudentUseCase
     val createStudentUseCase: CreateStudentUseCase
     val deleteStudentUseCase: DeleteStudentUseCase
     val getSubjectListUseCase: GetSubjectListUseCase
     val getSubjectUseCase: GetSubjectUseCase
     val createSubjectUseCase: CreateSubjectUseCase
     val deleteSubjectUseCase: DeleteSubjectUseCase
+    val observeSubjectsWithGradesUseCase: ObserveSubjectsWithGradesUseCase
     val getSubjectEnrollmentsUseCase: GetSubjectEnrollmentsUseCase
     val enrollStudentUseCase: EnrollStudentUseCase
     val getStudentEnrollmentsUseCase: GetStudentEnrollmentsUseCase
@@ -69,6 +73,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
         get() = GetStudentListUseCase(studentRepository)
     override val getStudentUseCase: GetStudentUseCase
         get() = GetStudentUseCase(studentRepository)
+    override val observeStudentUseCase: ObserveStudentUseCase
+        get() = ObserveStudentUseCase(studentRepository)
     override val createStudentUseCase: CreateStudentUseCase
         get() = CreateStudentUseCase(studentRepository)
     override val deleteStudentUseCase: DeleteStudentUseCase
@@ -81,6 +87,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
         get() = CreateSubjectUseCase(subjectRepository)
     override val deleteSubjectUseCase: DeleteSubjectUseCase
         get() = DeleteSubjectUseCase(subjectRepository)
+    override val observeSubjectsWithGradesUseCase: ObserveSubjectsWithGradesUseCase
+        get() = ObserveSubjectsWithGradesUseCase(enrollmentRepository)
     override val getSubjectEnrollmentsUseCase: GetSubjectEnrollmentsUseCase
         get() = GetSubjectEnrollmentsUseCase(enrollmentRepository)
     override val enrollStudentUseCase: EnrollStudentUseCase

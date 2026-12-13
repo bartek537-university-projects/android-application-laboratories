@@ -42,6 +42,9 @@ data class AssignStudentSubjects(val studentId: Uuid) : NavKey
 @Serializable
 data class AssignSubjectStudents(val subjectId: Uuid) : NavKey
 
+// TODO: Remove targets from event listener signatures in screens,
+//       where that information could be read from the nav key.
+
 @Composable
 fun AppNavigation() {
     val backstack = rememberNavBackStack(Main)
@@ -111,12 +114,14 @@ fun AppNavigation() {
                 )
             }
             entry<StudentProfile> { key ->
+                val studentId = Student.Id(value = key.studentId)
+
                 StudentProfileScreen(
-                    studentId = Student.Id(value = key.studentId),
+                    studentId = studentId,
                     onBackClick = {
                         backstack.removeLastOrNull()
                     },
-                    onEditStudentClick = { studentId ->
+                    onEditStudentClick = {
                         // TODO: EditStudentForm + pass student id.
                         backstack.add(CreateStudentForm)
                     },
@@ -124,9 +129,12 @@ fun AppNavigation() {
                         backstack.clear()
                         backstack.add(Main)
                     },
-                    onAssignSubjectClick = { studentId ->
+                    onAssignSubjectClick = {
                         backstack.add(AssignStudentSubjects(studentId.value))
                     },
+                    onSubjectClick = {
+                        // TODO: StudentSubjectProfile
+                    }
                 )
             }
             entry<SubjectProfile> { key ->
