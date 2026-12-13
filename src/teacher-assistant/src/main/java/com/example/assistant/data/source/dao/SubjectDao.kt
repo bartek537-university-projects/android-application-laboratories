@@ -14,11 +14,14 @@ interface SubjectDao {
     @Query("SELECT * FROM subject")
     suspend fun getAll(): List<SubjectDto>
 
+    @Query("SELECT * FROM subject WHERE subject_id = :subjectId LIMIT 1")
+    suspend fun findSingleById(subjectId: Uuid): SubjectDto?
+
     @Query("SELECT * FROM subject")
     fun observeAll(): Flow<List<SubjectDto>>
 
-    @Query("SELECT * FROM subject WHERE subject_id = :subjectId LIMIT 1")
-    suspend fun findSingleById(subjectId: Uuid): SubjectDto?
+    @Query("SELECT * FROM subject WHERE subject_id = :subjectId")
+    fun observeSingleById(subjectId: Uuid): Flow<SubjectDto?>
 
     @Upsert
     suspend fun upsert(subject: SubjectDto)

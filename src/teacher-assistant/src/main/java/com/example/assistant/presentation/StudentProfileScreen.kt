@@ -146,6 +146,10 @@ private fun StudentProfileScreenContentPreview() {
                             id = Grade.Id(),
                             value = Grade.Value.Numeric.FOUR_PLUS,
                         ),
+                        Grade(
+                            id = Grade.Id(),
+                            value = Grade.Value.Points(75),
+                        ),
                     ),
                 ),
             ),

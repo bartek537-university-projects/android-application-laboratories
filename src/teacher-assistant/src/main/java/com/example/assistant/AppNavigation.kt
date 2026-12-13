@@ -134,16 +134,18 @@ fun AppNavigation() {
                     },
                     onSubjectClick = {
                         // TODO: StudentSubjectProfile
-                    }
+                    },
                 )
             }
             entry<SubjectProfile> { key ->
+                val subjectId = Subject.Id(value = key.subjectId)
+
                 SubjectProfileScreen(
-                    subjectId = Subject.Id(value = key.subjectId),
+                    subjectId = subjectId,
                     onBackClick = {
                         backstack.removeLastOrNull()
                     },
-                    onEditSubjectClick = { subjectId ->
+                    onEditSubjectClick = {
                         // TODO: EditSubjectForm + pass subject id.
                         backstack.add(CreateSubjectForm)
                     },
@@ -151,9 +153,12 @@ fun AppNavigation() {
                         backstack.clear()
                         backstack.add(Main)
                     },
-                    onAssignStudentClick = { subjectId ->
+                    onAssignStudentClick = {
                         backstack.add(AssignSubjectStudents(subjectId.value))
                     },
+                    onStudentClick = {
+                        // TODO: StudentSubjectProfile
+                    }
                 )
             }
             entry<AssignStudentSubjects>(

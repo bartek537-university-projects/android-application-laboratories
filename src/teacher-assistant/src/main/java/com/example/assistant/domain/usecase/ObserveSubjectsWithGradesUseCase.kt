@@ -6,7 +6,7 @@ import com.example.assistant.domain.repository.EnrollmentRepository
 import kotlinx.coroutines.flow.Flow
 
 class ObserveSubjectsWithGradesUseCase(
-    val enrollmentRepository: EnrollmentRepository,
+    private val enrollmentRepository: EnrollmentRepository,
 ) {
 
     operator fun invoke(studentId: Student.Id): Flow<List<SubjectWithGrades>> {

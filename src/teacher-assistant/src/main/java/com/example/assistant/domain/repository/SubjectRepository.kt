@@ -5,8 +5,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface SubjectRepository {
     suspend fun getAll(): List<Subject>
-    fun observeAll(): Flow<List<Subject>>
     suspend fun findSingleById(subjectId: Subject.Id): Subject?
+    fun observeAll(): Flow<List<Subject>>
+    fun observeSingleById(subjectId: Subject.Id): Flow<Subject?>
     suspend fun upsert(subject: Subject)
     suspend fun delete(subject: Subject)
 }

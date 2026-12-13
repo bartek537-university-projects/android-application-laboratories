@@ -8,6 +8,7 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import com.example.assistant.data.source.dto.EnrollmentDto
 import com.example.assistant.data.source.dto.aggregates.StudentEnrollmentDto
+import com.example.assistant.data.source.dto.aggregates.StudentWithGradesDto
 import com.example.assistant.data.source.dto.aggregates.SubjectEnrollmentDto
 import com.example.assistant.data.source.dto.aggregates.SubjectWithGradesDto
 import kotlinx.coroutines.flow.Flow
@@ -58,7 +59,19 @@ interface EnrollmentDao {
         WHERE enrollment.student_id = :studentId
         """
     )
-    fun observeStudentsWithGradesByStudentId(studentId: Uuid): Flow<List<SubjectWithGradesDto>>
+    fun observeSubjectsWithGradesByStudentId(studentId: Uuid): Flow<List<SubjectWithGradesDto>>
+
+    @Transaction
+    @Query(
+        """
+        SELECT student.*
+        FROM student
+        JOIN enrollment
+            ON student.student_id = enrollment.student_id
+        WHERE enrollment.subject_id = :subjectId
+        """
+    )
+    fun observeStudentsWithGradesBySubjectId(subjectId: Uuid): Flow<List<StudentWithGradesDto>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(enrollment: EnrollmentDto)

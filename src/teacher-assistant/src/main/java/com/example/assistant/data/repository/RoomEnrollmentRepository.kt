@@ -2,13 +2,13 @@ package com.example.assistant.data.repository
 
 import com.example.assistant.data.source.dao.EnrollmentDao
 import com.example.assistant.data.source.dto.EnrollmentDto
-import com.example.assistant.data.source.dto.aggregates.StudentEnrollmentDto
-import com.example.assistant.data.source.dto.aggregates.SubjectEnrollmentDto
+import com.example.assistant.data.source.dto.aggregates.StudentWithGradesDto
 import com.example.assistant.data.source.dto.aggregates.SubjectWithGradesDto
 import com.example.assistant.data.source.dto.aggregates.toDomain
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.model.aggregates.StudentEnrollment
+import com.example.assistant.domain.model.aggregates.StudentWithGrades
 import com.example.assistant.domain.model.aggregates.SubjectEnrollment
 import com.example.assistant.domain.model.aggregates.SubjectWithGrades
 import com.example.assistant.domain.repository.EnrollmentRepository
@@ -20,16 +20,22 @@ class RoomEnrollmentRepository(
 ) : EnrollmentRepository {
 
     override suspend fun getAllSubjectEnrollments(subjectId: Subject.Id): List<SubjectEnrollment> {
-        return enrollmentDao.getAllSubjectEnrollments(subjectId.value).toDomainSubjectEnrollments()
+        return enrollmentDao.getAllSubjectEnrollments(subjectId.value).map { it.toDomain() }
     }
 
     override suspend fun getAllStudentEnrollments(studentId: Student.Id): List<StudentEnrollment> {
-        return enrollmentDao.getAllStudentEnrollments(studentId.value).toDomainStudentEnrollments()
+        return enrollmentDao.getAllStudentEnrollments(studentId.value).map { it.toDomain() }
     }
 
     override fun observeSubjectsWithGradesByStudentId(studentId: Student.Id): Flow<List<SubjectWithGrades>> {
-        return enrollmentDao.observeStudentsWithGradesByStudentId(studentId.value).map {
-            it.toDomainSubjectsWithGrades()
+        return enrollmentDao.observeSubjectsWithGradesByStudentId(studentId.value).map {
+            it.map(SubjectWithGradesDto::toDomain)
+        }
+    }
+
+    override fun observeStudentsWithGradesBySubjectId(subjectId: Subject.Id): Flow<List<StudentWithGrades>> {
+        return enrollmentDao.observeStudentsWithGradesBySubjectId(subjectId.value).map {
+            it.map(StudentWithGradesDto::toDomain)
         }
     }
 
@@ -40,16 +46,4 @@ class RoomEnrollmentRepository(
         )
         enrollmentDao.insert(entity)
     }
-}
-
-private fun List<SubjectWithGradesDto>.toDomainSubjectsWithGrades(): List<SubjectWithGrades> {
-    return map { it.toDomain() }
-}
-
-private fun List<SubjectEnrollmentDto>.toDomainSubjectEnrollments(): List<SubjectEnrollment> {
-    return map { it.toDomain() }
-}
-
-private fun List<StudentEnrollmentDto>.toDomainStudentEnrollments(): List<StudentEnrollment> {
-    return map { it.toDomain() }
 }

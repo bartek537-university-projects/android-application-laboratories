@@ -17,12 +17,16 @@ class RoomSubjectRepository(
         return subjectDao.getAll().map { it.toDomain() }
     }
 
+    override suspend fun findSingleById(subjectId: Subject.Id): Subject? {
+        return subjectDao.findSingleById(subjectId.value)?.toDomain()
+    }
+
     override fun observeAll(): Flow<List<Subject>> {
         return subjectDao.observeAll().map { it.toDomain() }
     }
 
-    override suspend fun findSingleById(subjectId: Subject.Id): Subject? {
-        return subjectDao.findSingleById(subjectId.value)?.toDomain()
+    override fun observeSingleById(subjectId: Subject.Id): Flow<Subject?> {
+        return subjectDao.observeSingleById(subjectId.value).map { it?.toDomain() }
     }
 
     override suspend fun upsert(subject: Subject) {
