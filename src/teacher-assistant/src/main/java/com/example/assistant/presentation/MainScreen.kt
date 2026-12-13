@@ -81,7 +81,10 @@ private fun MainScreenContent(
 ) {
     Scaffold(
         topBar = {
-            MainScreenTopBar()
+            when (tab) {
+                MainScreenDestination.STUDENT_LIST -> MainScreenStudentsTopBar()
+                MainScreenDestination.SUBJECT_LIST -> MainScreenSubjectsTopBar()
+            }
         },
         floatingActionButton = {
             when (tab) {
@@ -105,6 +108,7 @@ private fun MainScreenContent(
                 onStudentClick = onStudentClick,
                 modifier = Modifier.padding(padding),
             )
+
             MainScreenDestination.SUBJECT_LIST -> SubjectListPage(
                 subjects = subjects,
                 onSubjectClick = onSubjectClick,
@@ -136,11 +140,25 @@ private fun MainScreenContentPreview() {
 }
 
 @Composable
-private fun MainScreenTopBar() {
+private fun MainScreenStudentsTopBar() {
     TopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.main_student_list_title),
+            )
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    )
+}
+
+@Composable
+private fun MainScreenSubjectsTopBar() {
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.main_subject_list_title),
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(

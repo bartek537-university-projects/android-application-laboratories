@@ -115,9 +115,10 @@ private fun StudentProfileScreenContent(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp),
         ) {
             StudentProfileSubjectListHeader(
+                subjectCount = subjects.size,
                 onAssignSubjectClick = onAssignSubjectClick,
             )
             StudentProfileSubjectList(
@@ -251,6 +252,7 @@ private fun StudentProfileDropdownMenu(
 
 @Composable
 private fun StudentProfileSubjectListHeader(
+    subjectCount: Int,
     onAssignSubjectClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -261,7 +263,7 @@ private fun StudentProfileSubjectListHeader(
         modifier = modifier,
     ) {
         Text(
-            text = stringResource(R.string.student_profile_subjects),
+            text = stringResource(R.string.student_profile_subjects, subjectCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp),

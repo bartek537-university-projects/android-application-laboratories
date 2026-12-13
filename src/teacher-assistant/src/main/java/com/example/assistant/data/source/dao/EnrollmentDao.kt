@@ -1,7 +1,6 @@
 package com.example.assistant.data.source.dao
 
 import androidx.room3.Dao
-import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
@@ -76,6 +75,6 @@ interface EnrollmentDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(enrollment: EnrollmentDto)
 
-    @Delete
-    suspend fun delete(enrollment: EnrollmentDto)
+    @Query("DELETE FROM enrollment WHERE student_id = :studentId AND subject_id = :subjectId")
+    suspend fun delete(studentId: Uuid, subjectId: Uuid)
 }

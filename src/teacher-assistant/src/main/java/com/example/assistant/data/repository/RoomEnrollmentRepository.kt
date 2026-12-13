@@ -46,4 +46,8 @@ class RoomEnrollmentRepository(
         )
         enrollmentDao.insert(entity)
     }
+
+    override suspend fun unenrollStudent(studentId: Student.Id, subjectId: Subject.Id) {
+        enrollmentDao.delete(studentId.value, subjectId.value)
+    }
 }

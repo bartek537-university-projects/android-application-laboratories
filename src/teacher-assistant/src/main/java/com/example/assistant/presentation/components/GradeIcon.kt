@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
@@ -45,6 +46,7 @@ fun GradeIcon(
                 val format = DecimalFormat("0.#")
                 format.format(grade.value)
             }
+
             is Points -> resources.getString(
                 R.string.grade_points_format,
                 grade.points,
@@ -74,10 +76,11 @@ fun GradeIcon(
         style = style.copy(
             platformStyle = PlatformTextStyle(
                 includeFontPadding = false,
-            ), lineHeightStyle = LineHeightStyle(
+            ),
+            lineHeightStyle = LineHeightStyle(
                 alignment = LineHeightStyle.Alignment.Center,
                 trim = LineHeightStyle.Trim.Both,
-            )
+            ),
         ),
         letterSpacing = 0.sp,
         color = foregroundColor,
@@ -102,11 +105,19 @@ private fun GradeIconPreview() {
                     grade = Points(22),
                 )
             }
-            Row {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 GradeIcon(
                     grade = Numeric.FIVE,
                     style = MaterialTheme.typography.displayMedium,
-                    modifier = Modifier.size(100.dp)
+                    modifier = Modifier.size(100.dp),
+                )
+                GradeIcon(
+                    grade = Points(22),
+                    style = MaterialTheme.typography.displayMedium,
+                    modifier = Modifier
+                        .height(100.dp),
                 )
             }
         }

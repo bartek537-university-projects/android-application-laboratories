@@ -24,10 +24,12 @@ import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.domain.usecase.GetSubjectEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetSubjectListUseCase
 import com.example.assistant.domain.usecase.GetSubjectUseCase
+import com.example.assistant.domain.usecase.ObserveGradesUseCase
 import com.example.assistant.domain.usecase.ObserveStudentUseCase
 import com.example.assistant.domain.usecase.ObserveStudentsWithGradesUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
+import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 
 interface AppContainer {
     val enrollmentRepository: EnrollmentRepository
@@ -49,7 +51,9 @@ interface AppContainer {
     val observeStudentsWithGradesUseCase: ObserveStudentsWithGradesUseCase
     val getSubjectEnrollmentsUseCase: GetSubjectEnrollmentsUseCase
     val enrollStudentUseCase: EnrollStudentUseCase
+    val unenrollStudentUseCase: UnenrollStudentUseCase
     val getStudentEnrollmentsUseCase: GetStudentEnrollmentsUseCase
+    val observeGradesUseCase: ObserveGradesUseCase
 }
 
 fun CreationExtras.getContainer(): AppContainer {
@@ -101,6 +105,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
         get() = GetSubjectEnrollmentsUseCase(enrollmentRepository)
     override val enrollStudentUseCase: EnrollStudentUseCase
         get() = EnrollStudentUseCase(enrollmentRepository)
+    override val unenrollStudentUseCase: UnenrollStudentUseCase
+        get() = UnenrollStudentUseCase(enrollmentRepository)
     override val getStudentEnrollmentsUseCase: GetStudentEnrollmentsUseCase
         get() = GetStudentEnrollmentsUseCase(enrollmentRepository)
+    override val observeGradesUseCase: ObserveGradesUseCase
+        get() = ObserveGradesUseCase(gradeRepository)
 }

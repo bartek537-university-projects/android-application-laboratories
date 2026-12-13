@@ -17,6 +17,7 @@ import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
+import com.example.assistant.presentation.StudentSubjectProfileScreen
 import com.example.assistant.presentation.SubjectProfileScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
@@ -41,6 +42,9 @@ data class AssignStudentSubjects(val studentId: Uuid) : NavKey
 
 @Serializable
 data class AssignSubjectStudents(val subjectId: Uuid) : NavKey
+
+@Serializable
+data class StudentSubjectProfile(val studentId: Uuid, val subjectId: Uuid) : NavKey
 
 // TODO: Remove targets from event listener signatures in screens,
 //       where that information could be read from the nav key.
@@ -132,8 +136,8 @@ fun AppNavigation() {
                     onAssignSubjectClick = {
                         backstack.add(AssignStudentSubjects(studentId.value))
                     },
-                    onSubjectClick = {
-                        // TODO: StudentSubjectProfile
+                    onSubjectClick = { subjectId ->
+                        backstack.add(StudentSubjectProfile(studentId.value, subjectId.value))
                     },
                 )
             }
@@ -156,9 +160,9 @@ fun AppNavigation() {
                     onAssignStudentClick = {
                         backstack.add(AssignSubjectStudents(subjectId.value))
                     },
-                    onStudentClick = {
-                        // TODO: StudentSubjectProfile
-                    }
+                    onStudentClick = { studentId ->
+                        backstack.add(StudentSubjectProfile(studentId.value, subjectId.value))
+                    },
                 )
             }
             entry<AssignStudentSubjects>(
@@ -194,6 +198,36 @@ fun AppNavigation() {
                     },
                     onDismissClick = {
                         backstack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<StudentSubjectProfile> { key ->
+                val studentId = Student.Id(value = key.studentId)
+                val subjectId = Subject.Id(value = key.subjectId)
+
+                StudentSubjectProfileScreen(
+                    studentId = studentId,
+                    subjectId = subjectId,
+                    onBackClick = {
+                        backstack.removeLastOrNull()
+                    },
+                    onOpenStudentProfileClick = {
+                        // TODO: Think of this flow.
+                        backstack.add(StudentProfile(studentId.value))
+                    },
+                    onOpenSubjectProfileClick = {
+                        // TODO: Think of this flow.
+                        backstack.add(SubjectProfile(subjectId.value))
+                    },
+                    onStudentUnenroll = {
+                        // TODO: Think of this flow - we should teleport back to subject profile.
+                        backstack.removeLastOrNull()
+                    },
+                    onAddGradeClick = {
+                        // TODO
+                    },
+                    onEditGradeClick = {
+                        // TODO
                     },
                 )
             }

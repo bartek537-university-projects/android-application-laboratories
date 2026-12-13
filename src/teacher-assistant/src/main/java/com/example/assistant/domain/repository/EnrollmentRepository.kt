@@ -14,4 +14,5 @@ interface EnrollmentRepository {
     fun observeSubjectsWithGradesByStudentId(studentId: Student.Id): Flow<List<SubjectWithGrades>>
     fun observeStudentsWithGradesBySubjectId(subjectId: Subject.Id): Flow<List<StudentWithGrades>>
     suspend fun enrollStudent(studentId: Student.Id, subjectId: Subject.Id)
+    suspend fun unenrollStudent(studentId: Student.Id, subjectId: Subject.Id)
 }

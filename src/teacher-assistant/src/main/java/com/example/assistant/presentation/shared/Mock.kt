@@ -1,5 +1,6 @@
 package com.example.assistant.presentation.shared
 
+import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.model.values.Album
@@ -15,9 +16,14 @@ fun createMockStudent() = Student(
 )
 
 fun createMockSubject() = Subject(
-    id =Subject.Id(),
+    id = Subject.Id(),
     name = Name("Android Applications"),
     day = DayOfWeek.FRIDAY,
     startTime = LocalTime.of(8, 0),
     endTime = LocalTime.of(12, 0),
+)
+
+fun createMockGrade() = Grade(
+    id = Grade.Id(),
+    value = Grade.Value.Numeric.FIVE,
 )

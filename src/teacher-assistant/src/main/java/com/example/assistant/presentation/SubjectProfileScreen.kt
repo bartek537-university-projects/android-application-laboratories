@@ -115,9 +115,10 @@ private fun SubjectProfileScreenContent(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp),
         ) {
             SubjectProfileStudentListHeader(
+                studentCount = students.size,
                 onAssignStudentClick = onAssignStudentClick,
             )
             SubjectProfileStudentList(
@@ -255,6 +256,7 @@ private fun SubjectProfileDropdownMenu(
 
 @Composable
 private fun SubjectProfileStudentListHeader(
+    studentCount: Int,
     onAssignStudentClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -265,7 +267,7 @@ private fun SubjectProfileStudentListHeader(
         modifier = modifier,
     ) {
         Text(
-            text = stringResource(R.string.subject_profile_students),
+            text = stringResource(R.string.subject_profile_students, studentCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp),
@@ -374,11 +376,11 @@ class SubjectProfileScreenViewModel(
 ) : ViewModel() {
 
     companion object {
-        fun create(studentId: Subject.Id, onSubjectDelete: () -> Unit) = viewModelFactory {
+        fun create(subjectId: Subject.Id, onSubjectDelete: () -> Unit) = viewModelFactory {
             initializer {
                 with(getContainer()) {
                     SubjectProfileScreenViewModel(
-                        studentId, onSubjectDelete,
+                        subjectId, onSubjectDelete,
                         observeSubjectUseCase,
                         observeStudentsWithGradesUseCase,
                         deleteSubjectUseCase,
