@@ -20,6 +20,7 @@ import com.example.assistant.presentation.StudentProfileScreen
 import com.example.assistant.presentation.StudentSubjectProfileScreen
 import com.example.assistant.presentation.SubjectProfileScreen
 import com.example.assistant.presentation.features.student_form.CreateStudentScreen
+import com.example.assistant.presentation.features.student_form.EditStudentScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -28,6 +29,9 @@ data object Main : NavKey
 
 @Serializable
 data object CreateStudentForm : NavKey
+
+@Serializable
+data class EditStudentForm(val studentId: Uuid) : NavKey
 
 @Serializable
 data object CreateSubjectForm : NavKey
@@ -103,6 +107,26 @@ fun AppNavigation() {
                     },
                 )
             }
+            entry<EditStudentForm>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                val studentId = Student.Id(value = key.studentId)
+
+                EditStudentScreen(
+                    studentId = studentId,
+                    onStudentUpdate = {
+                        backstack.removeLastOrNull()
+                    },
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
+                )
+            }
             entry<CreateSubjectForm>(
                 metadata = DialogSceneStrategy.dialog(
                     dialogProperties = DialogProperties(
@@ -130,8 +154,7 @@ fun AppNavigation() {
                         backstack.removeLastOrNull()
                     },
                     onEditStudentClick = {
-                        // TODO: EditStudentForm + pass student id.
-                        backstack.add(CreateStudentForm)
+                        backstack.add(EditStudentForm(studentId.value))
                     },
                     onStudentDeleted = {
                         backstack.clear()

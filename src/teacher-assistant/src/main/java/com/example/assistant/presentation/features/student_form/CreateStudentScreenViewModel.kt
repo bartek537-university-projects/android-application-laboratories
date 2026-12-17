@@ -51,12 +51,12 @@ class CreateStudentScreenViewModel(
 
     val firstName = TextFormField(
         state = savedTextFieldState(key = KEY_FIRST_NAME),
-        validator = ::validateFirstName,
+        validator = ::validatePersonName,
     )
 
     val lastName = TextFormField(
         state = savedTextFieldState(key = KEY_LAST_NAME),
-        validator = ::validateLastName,
+        validator = ::validatePersonName,
     )
 
     val albumNumber = TextFormField(
@@ -94,7 +94,7 @@ class CreateStudentScreenViewModel(
         }
     }
 
-    private fun validateFirstName(value: String): UiText? {
+    private fun validatePersonName(value: String): UiText? {
         val result = nameValidator.validate(value)
 
         if (result !is Validator.Result.Invalid) {
@@ -107,10 +107,6 @@ class CreateStudentScreenViewModel(
             is NameValidator.Error.InvalidLength -> UiText.Resource(R.string.error_invalid_name_length, error.minimum, error.maximum)
             // @formatter:on
         }
-    }
-
-    private fun validateLastName(value: String): UiText? {
-        return validateFirstName(value)
     }
 
     private fun validateAlbumNumber(value: String): UiText? {
