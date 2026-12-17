@@ -13,13 +13,13 @@ import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.presentation.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.AssignSubjectStudentsScreen
-import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.EditGradeScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
 import com.example.assistant.presentation.StudentSubjectProfileScreen
 import com.example.assistant.presentation.SubjectProfileScreen
+import com.example.assistant.presentation.features.student_form.CreateStudentScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
