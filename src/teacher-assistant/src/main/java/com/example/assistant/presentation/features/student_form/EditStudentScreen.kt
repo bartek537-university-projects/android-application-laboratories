@@ -6,11 +6,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -22,6 +25,7 @@ import com.example.assistant.R
 import com.example.assistant.domain.model.Student
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.components.TextFormField
+import com.example.assistant.presentation.shared.createMockStudent
 
 @Composable
 fun EditStudentScreen(
@@ -29,15 +33,17 @@ fun EditStudentScreen(
     onDismissClick: () -> Unit,
     onStudentUpdate: (Student.Id) -> Unit,
     viewModel: EditStudentScreenViewModel = viewModel(
-        key = "_edit_student_${studentId}",
-        factory = EditStudentScreenViewModel.create(
+        key = "_edit_student_${studentId}", factory = EditStudentScreenViewModel.create(
             studentId = studentId,
             onDismiss = onDismissClick,
             onStudentUpdate = { onStudentUpdate(it.id) },
         )
     ),
 ) {
+    val student by viewModel.student.collectAsState()
+
     EditStudentScreenContent(
+        student = student,
         onDismissClick = onDismissClick,
         onSaveStudentClick = {
             viewModel.update()
@@ -51,6 +57,7 @@ fun EditStudentScreen(
 
 @Composable
 private fun EditStudentScreenContent(
+    student: Student?,
     onDismissClick: () -> Unit,
     onSaveStudentClick: () -> Unit,
     isSaveEnabled: Boolean,
@@ -61,6 +68,7 @@ private fun EditStudentScreenContent(
     Scaffold(
         topBar = {
             EditStudentTopBar(
+                student = student,
                 onDismissClick = onDismissClick,
                 onSaveClick = onSaveStudentClick,
                 isSaveEnabled = isSaveEnabled,
@@ -85,6 +93,7 @@ private fun EditStudentScreenContent(
 private fun EditStudentScreenContentPreview() {
     AppTheme {
         EditStudentScreenContent(
+            student = createMockStudent(),
             onDismissClick = {},
             onSaveStudentClick = {},
             isSaveEnabled = false,
@@ -106,11 +115,21 @@ private fun EditStudentScreenContentPreview() {
 
 @Composable
 private fun EditStudentTopBar(
+    student: Student?,
     onDismissClick: () -> Unit,
     onSaveClick: () -> Unit,
     isSaveEnabled: Boolean,
 ) {
-    MediumTopAppBar(
+    val subtitle = remember(student) {
+        if (student == null) {
+            return@remember ""
+        }
+        with(student) {
+            "$fullName (${albumNumber.value})"
+        }
+    }
+
+    MediumFlexibleTopAppBar(
         navigationIcon = {
             IconButton(
                 onClick = onDismissClick,
@@ -125,6 +144,9 @@ private fun EditStudentTopBar(
             Text(
                 text = stringResource(R.string.edit_student_form_title)
             )
+        },
+        subtitle = {
+            Text(text = subtitle)
         },
         actions = {
             Button(
