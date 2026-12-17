@@ -1,14 +1,20 @@
 package com.example.assistant.domain.model
 
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 data class Grade(
     val id: Id,
+    val subjectId: Subject.Id,
+    val studentId: Student.Id,
     val value: Value,
+    val comment: String, // TODO: Should we validate?
+    val modifiedAt: Instant = Clock.System.now(),
 ) {
     @JvmInline
     value class Id(
-        val value: Uuid = Uuid.random()
+        val value: Uuid = Uuid.random(),
     )
 
     sealed interface Value {

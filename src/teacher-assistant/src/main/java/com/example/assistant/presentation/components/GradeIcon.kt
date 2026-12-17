@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -32,31 +33,33 @@ import com.example.assistant.presentation.design.LocalGradeColors
 import java.text.DecimalFormat
 
 @Composable
-fun GradeIcon(
-    grade: Grade.Value,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-) {
+fun Grade.Value.representation(): String {
     val resources = LocalResources.current
-    val colors = LocalGradeColors.current
 
-    val text = remember(grade, resources) {
-        when (grade) {
+    val representation = remember(this, resources) {
+        when (this) {
             is Numeric -> {
                 val format = DecimalFormat("0.#")
-                format.format(grade.value)
+                format.format(value)
             }
 
             is Points -> resources.getString(
                 R.string.grade_points_format,
-                grade.points,
+                points,
             )
         }
     }
 
-    val (backgroundColor, foregroundColor) = remember(grade, colors) {
+    return representation
+}
+
+@Composable
+fun Grade.Value.colors(): Pair<Color, Color> {
+    val colors = LocalGradeColors.current
+
+    val palette = remember(this, colors) {
         with(colors) {
-            when (grade) {
+            when (this@colors) {
                 Numeric.FIVE -> colorExcellentContainer to colorOnExcellentContainer
                 Numeric.FOUR_PLUS, Numeric.FOUR -> colorGoodContainer to colorOnGoodContainer
                 Numeric.THREE_PLUS, Numeric.THREE -> colorAverageContainer to colorOnAverageContainer
@@ -65,6 +68,18 @@ fun GradeIcon(
             }
         }
     }
+
+    return palette // background color to foreground color
+}
+
+@Composable
+fun GradeIcon(
+    grade: Grade.Value,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+) {
+    val text = grade.representation()
+    val (backgroundColor, foregroundColor) = grade.colors()
 
     Text(
         text = text,
@@ -116,8 +131,7 @@ private fun GradeIconPreview() {
                 GradeIcon(
                     grade = Points(22),
                     style = MaterialTheme.typography.displayMedium,
-                    modifier = Modifier
-                        .height(100.dp),
+                    modifier = Modifier.height(100.dp),
                 )
             }
         }

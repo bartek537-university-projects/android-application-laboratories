@@ -15,6 +15,7 @@ import com.example.assistant.presentation.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.AssignSubjectStudentsScreen
 import com.example.assistant.presentation.CreateStudentScreen
 import com.example.assistant.presentation.CreateSubjectScreen
+import com.example.assistant.presentation.EditGradeScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
 import com.example.assistant.presentation.StudentSubjectProfileScreen
@@ -45,6 +46,9 @@ data class AssignSubjectStudents(val subjectId: Uuid) : NavKey
 
 @Serializable
 data class StudentSubjectProfile(val studentId: Uuid, val subjectId: Uuid) : NavKey
+
+@Serializable
+data class AddGrade(val studentId: Uuid, val subjectId: Uuid) : NavKey
 
 // TODO: Remove targets from event listener signatures in screens,
 //       where that information could be read from the nav key.
@@ -224,10 +228,32 @@ fun AppNavigation() {
                         backstack.removeLastOrNull()
                     },
                     onAddGradeClick = {
-                        // TODO
+                        backstack.add(AddGrade(studentId.value, subjectId.value))
                     },
                     onEditGradeClick = {
                         // TODO
+                    },
+                )
+            }
+            entry<AddGrade>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                val studentId = Student.Id(value = key.studentId)
+                val subjectId = Subject.Id(value = key.subjectId)
+
+                EditGradeScreen(
+                    studentId = studentId,
+                    subjectId = subjectId,
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
+                    onGradeSave = {
+                        backstack.removeLastOrNull()
                     },
                 )
             }

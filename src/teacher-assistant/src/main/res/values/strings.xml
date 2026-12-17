@@ -48,5 +48,14 @@
     <string name="student_subject_profile_open_subject_profile">Subject profile</string>
     <string name="student_subject_profile_unenroll_student_click">Remove from subject</string>
     <string name="main_subject_list_title">Subjects</string>
+    <string name="edit_grade_screen_title_create">Add grade</string>
+    <string name="edit_grade_screen_title_edit">Edit grade</string>
+    <string name="edit_grade_screen_type_numeric_label">Numeric</string>
+    <string name="edit_grade_screen_type_points_label">Points</string>
+    <string name="edit_grade_screen_points_label">Points</string>
+    <string name="edit_grade_screen_comment_label">Comment</string>
+    <string name="edit_grade_screen_comment_length_hint">%1$d/%2$d</string>
+    <string name="student_subject_profile_grade_no_comment">(no comment)</string>
+    <string name="student_subject_profile_grade_modified_at">Modified %1$s</string>
 
 </resources>

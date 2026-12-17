@@ -10,4 +10,6 @@ interface GradeRepository {
     fun observeAllByStudentIdAndSubjectId(
         studentId: Student.Id, subjectId: Subject.Id,
     ): Flow<List<Grade>>
+
+    suspend fun upsert(grade: Grade)
 }

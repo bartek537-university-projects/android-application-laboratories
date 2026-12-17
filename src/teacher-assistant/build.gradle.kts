@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room3.compiler)
     testImplementation(libs.junit)

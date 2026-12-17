@@ -1,5 +1,6 @@
 package com.example.assistant.presentation
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +60,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.time.toJavaInstant
 
 @Composable
 fun StudentSubjectProfileScreen(
@@ -143,13 +149,13 @@ private fun StudentSubjectProfileScreenContentPreview(
             student = createMockStudent(),
             subject = createMockSubject(),
             grades = listOf(
-                Grade(
-                    id = Grade.Id(),
+                createMockGrade(
                     value = Grade.Value.Numeric.FIVE,
+                    comment = "Android Views",
                 ),
-                Grade(
-                    id = Grade.Id(),
-                    value = Grade.Value.Points(points = 22),
+                createMockGrade(
+                    value = Grade.Value.Points(75),
+                    comment = "Project",
                 ),
             ),
             onBackClick = {},
@@ -330,6 +336,19 @@ private fun StudentSubjectProfileGradeListItem(
     grade: Grade,
     onClick: () -> Unit,
 ) {
+    val comment = grade.comment.ifEmpty {
+        stringResource(R.string.student_subject_profile_grade_no_comment)
+    }
+    val date = remember {
+        val instant = grade.modifiedAt.toJavaInstant()
+
+        val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMd")
+        val formatter = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
+            .withZone(ZoneId.systemDefault())
+
+        formatter.format(instant)
+    }
+
     ListItem(
         leadingContent = {
             GradeIcon(
@@ -341,13 +360,11 @@ private fun StudentSubjectProfileGradeListItem(
             )
         },
         content = {
-            Text(
-                text = "(no comment)", // TODO
-            )
+            Text(text = comment)
         },
         supportingContent = {
             Text(
-                text = "Modified 11 Oct", // TODO
+                text = stringResource(R.string.student_subject_profile_grade_modified_at, date)
             )
         },
         onClick = onClick,

@@ -56,6 +56,7 @@ import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,14 +144,8 @@ private fun StudentProfileScreenContentPreview() {
                 SubjectWithGrades(
                     subject = createMockSubject(),
                     grades = listOf(
-                        Grade(
-                            id = Grade.Id(),
-                            value = Grade.Value.Numeric.FOUR_PLUS,
-                        ),
-                        Grade(
-                            id = Grade.Id(),
-                            value = Grade.Value.Points(75),
-                        ),
+                        createMockGrade(value = Grade.Value.Numeric.FOUR_PLUS),
+                        createMockGrade(value = Grade.Value.Points(75)),
                     ),
                 ),
             ),

@@ -2,6 +2,7 @@ package com.example.assistant.data.repository
 
 import com.example.assistant.data.source.dao.GradeDao
 import com.example.assistant.data.source.dto.toDomain
+import com.example.assistant.data.source.dto.toEntity
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
@@ -22,5 +23,10 @@ class RoomGradeRepository(
                     grade.toDomain()
                 }
             }
+    }
+
+    override suspend fun upsert(grade: Grade) {
+        val entity = grade.toEntity()
+        gradeDao.upsert(entity)
     }
 }

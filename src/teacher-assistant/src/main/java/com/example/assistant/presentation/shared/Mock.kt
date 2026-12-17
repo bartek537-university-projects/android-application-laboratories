@@ -23,7 +23,13 @@ fun createMockSubject() = Subject(
     endTime = LocalTime.of(12, 0),
 )
 
-fun createMockGrade() = Grade(
+fun createMockGrade(
+    value: Grade.Value = Grade.Value.Numeric.FIVE,
+    comment: String = "",
+) = Grade(
     id = Grade.Id(),
-    value = Grade.Value.Numeric.FIVE,
+    subjectId = Subject.Id(),
+    studentId = Student.Id(),
+    value = value,
+    comment = comment,
 )

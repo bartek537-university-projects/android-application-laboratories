@@ -6,6 +6,7 @@ import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.example.assistant.data.source.converters.InstantConverter
 import com.example.assistant.data.source.converters.LocalTimeConverter
 import com.example.assistant.data.source.dao.EnrollmentDao
 import com.example.assistant.data.source.dao.GradeDao
@@ -21,6 +22,7 @@ import com.example.assistant.data.source.dto.SubjectDto
     version = 1,
 )
 @ColumnTypeConverters(
+    InstantConverter::class,
     LocalTimeConverter::class,
 )
 abstract class AssistantDatabase : RoomDatabase() {
