@@ -1,10 +1,12 @@
 package com.example.assistant.presentation.shared
 
+import androidx.compose.foundation.text.input.TextFieldState
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.model.values.Album
 import com.example.assistant.domain.model.values.Name
+import com.example.assistant.presentation.shared.components.TextFormField
 import java.time.DayOfWeek
 import java.time.LocalTime
 
@@ -32,4 +34,11 @@ fun createMockGrade(
     studentId = Student.Id(),
     value = value,
     comment = comment,
+)
+
+fun createMockTextFormField(
+    text: String = "",
+) = TextFormField(
+    state = TextFieldState(initialText = text),
+    validator = { null },
 )
