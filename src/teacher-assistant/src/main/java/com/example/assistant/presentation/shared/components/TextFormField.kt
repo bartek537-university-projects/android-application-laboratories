@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -24,7 +25,12 @@ class TextFormField(
     val state: TextFieldState,
     validator: (String) -> UiText?,
 ) : FormField<String>(validator) {
-    override val value: String get() = state.text.toString()
+
+    override var value: String
+        get() = state.text.toString()
+        set(value) {
+            state.setTextAndPlaceCursorAtEnd(value)
+        }
 }
 
 @Composable
