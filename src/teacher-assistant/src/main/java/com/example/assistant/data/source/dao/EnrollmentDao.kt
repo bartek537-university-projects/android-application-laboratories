@@ -51,7 +51,7 @@ interface EnrollmentDao {
     @Transaction
     @Query(
         """
-        SELECT subject.*
+        SELECT subject.*, enrollment.student_id
         FROM enrollment
         JOIN subject
             ON subject.subject_id = enrollment.subject_id
@@ -63,7 +63,7 @@ interface EnrollmentDao {
     @Transaction
     @Query(
         """
-        SELECT student.*
+        SELECT student.*, enrollment.subject_id
         FROM student
         JOIN enrollment
             ON student.student_id = enrollment.student_id
