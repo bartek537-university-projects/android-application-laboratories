@@ -12,11 +12,11 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.presentation.features.AssignStudentSubjectsScreen
-import com.example.assistant.presentation.features.AssignSubjectStudentsScreen
-import com.example.assistant.presentation.features.StudentProfileScreen
-import com.example.assistant.presentation.features.StudentSubjectProfileScreen
-import com.example.assistant.presentation.features.SubjectProfileScreen
+import com.example.assistant.presentation.features.student_assign_subjects.AssignStudentSubjectsScreen
+import com.example.assistant.presentation.features.subject_assign_students.AssignSubjectStudentsScreen
+import com.example.assistant.presentation.features.student_profile.StudentProfileScreen
+import com.example.assistant.presentation.features.student_subject_profile.StudentSubjectProfileScreen
+import com.example.assistant.presentation.features.subject_profile.SubjectProfileScreen
 import com.example.assistant.presentation.features.grade_form.CreateGradeScreen
 import com.example.assistant.presentation.features.grade_form.EditGradeScreen
 import com.example.assistant.presentation.features.main.MainScreen

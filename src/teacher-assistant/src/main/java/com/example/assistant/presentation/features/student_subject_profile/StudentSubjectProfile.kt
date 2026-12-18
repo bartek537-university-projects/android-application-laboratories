@@ -1,4 +1,4 @@
-package com.example.assistant.presentation.features
+package com.example.assistant.presentation.features.student_subject_profile
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -36,39 +33,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.contentType
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.R
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.domain.usecase.GetStudentUseCase
-import com.example.assistant.domain.usecase.GetSubjectUseCase
-import com.example.assistant.domain.usecase.ObserveGradesUseCase
-import com.example.assistant.domain.usecase.UnenrollStudentUseCase
-import com.example.assistant.getContainer
-import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.features.main.clipToSection
+import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -393,74 +374,4 @@ private fun StudentSubjectProfileGradeListItem(
         onClick = onClick,
         modifier = modifier,
     )
-}
-
-data class StudentSubjectProfileScreenState(
-    val student: Student? = null,
-    val subject: Subject? = null,
-    val grades: List<Grade> = emptyList(),
-)
-
-class StudentSubjectProfileScreenViewModel(
-    private val studentId: Student.Id,
-    private val subjectId: Subject.Id,
-    private val onStudentUnenroll: () -> Unit,
-    private val getStudentUseCase: GetStudentUseCase,
-    private val getSubjectUseCase: GetSubjectUseCase,
-    private val observeGradesUseCase: ObserveGradesUseCase,
-    private val unenrollStudentUseCase: UnenrollStudentUseCase,
-) : ViewModel() {
-
-    companion object {
-        fun create(
-            studentId: Student.Id,
-            subjectId: Subject.Id,
-            onStudentUnenroll: () -> Unit,
-        ) = viewModelFactory {
-            initializer {
-                with(getContainer()) {
-                    StudentSubjectProfileScreenViewModel(
-                        studentId = studentId,
-                        subjectId = subjectId,
-                        onStudentUnenroll = onStudentUnenroll,
-                        getStudentUseCase = getStudentUseCase,
-                        getSubjectUseCase = getSubjectUseCase,
-                        observeGradesUseCase = observeGradesUseCase,
-                        unenrollStudentUseCase = unenrollStudentUseCase,
-                    )
-                }
-            }
-        }
-    }
-
-    private val _state = MutableStateFlow(StudentSubjectProfileScreenState())
-
-    val state: StateFlow<StudentSubjectProfileScreenState> = _state.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            val student = getStudentUseCase(studentId)
-            _state.update { it.copy(student = student) }
-        }
-        viewModelScope.launch {
-            val subject = getSubjectUseCase(subjectId)
-            _state.update { it.copy(subject = subject) }
-        }
-        viewModelScope.launch {
-            val grades = observeGradesUseCase(studentId, subjectId)
-
-            grades.collect { grades ->
-                _state.update {
-                    it.copy(grades = grades)
-                }
-            }
-        }
-    }
-
-    fun unenrollStudent() {
-        viewModelScope.launch {
-            unenrollStudentUseCase.invoke(studentId, subjectId)
-            onStudentUnenroll()
-        }
-    }
 }
