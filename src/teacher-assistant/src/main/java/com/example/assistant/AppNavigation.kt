@@ -12,7 +12,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.presentation.MainScreen
+import com.example.assistant.presentation.features.main.MainScreen
 import com.example.assistant.presentation.features.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.features.AssignSubjectStudentsScreen
 import com.example.assistant.presentation.features.StudentProfileScreen

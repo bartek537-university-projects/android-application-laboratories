@@ -56,6 +56,7 @@ import com.example.assistant.domain.usecase.ObserveSubjectUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.main.getSubjectOccurrenceLabel
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject

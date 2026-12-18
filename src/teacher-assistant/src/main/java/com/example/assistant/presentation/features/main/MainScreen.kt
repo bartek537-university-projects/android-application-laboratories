@@ -1,7 +1,5 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features.main
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -20,29 +18,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.R
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.domain.usecase.GetStudentListUseCase
-import com.example.assistant.domain.usecase.GetSubjectListUseCase
-import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
-import com.example.assistant.presentation.features.StudentListPage
-import com.example.assistant.presentation.features.SubjectListPage
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(
@@ -227,85 +209,6 @@ private fun MainScreenBottomBar(
                     )
                 },
             )
-        }
-    }
-}
-
-enum class MainScreenDestination(
-    @DrawableRes val iconActiveRes: Int,
-    @DrawableRes val iconInactiveRes: Int,
-    @StringRes val labelStringRes: Int,
-) {
-    STUDENT_LIST(
-        iconActiveRes = R.drawable.ic_person_fill_24,
-        iconInactiveRes = R.drawable.ic_person_outline_24,
-        labelStringRes = R.string.main_students_tab_title,
-    ),
-    SUBJECT_LIST(
-        iconActiveRes = R.drawable.ic_book_fill_24,
-        iconInactiveRes = R.drawable.ic_book_outline_24,
-        labelStringRes = R.string.main_subjects_tab_title,
-    ),
-}
-
-data class MainScreenState(
-    val tab: MainScreenDestination = MainScreenDestination.STUDENT_LIST,
-    val students: List<Student> = emptyList(),
-    val subjects: List<Subject> = emptyList(),
-)
-
-class MainScreenViewModel(
-    private val getStudentListUseCase: GetStudentListUseCase,
-    private val getSubjectListUseCase: GetSubjectListUseCase,
-) : ViewModel() {
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                with(getContainer()) {
-                    MainScreenViewModel(getStudentListUseCase, getSubjectListUseCase)
-                }
-            }
-        }
-    }
-
-    private val _state = MutableStateFlow(MainScreenState())
-
-    val state: StateFlow<MainScreenState> = _state.asStateFlow()
-
-    fun navigateTo(destination: MainScreenDestination) {
-        _state.value = _state.value.copy(tab = destination)
-    }
-
-    init {
-        observeStudentList()
-        observeSubjectList()
-    }
-
-    private var observeStudentListJob: Job? = null
-    private var observeSubjectListJob: Job? = null
-
-    fun observeStudentList() {
-        observeStudentListJob?.cancel()
-
-        observeStudentListJob = viewModelScope.launch {
-            getStudentListUseCase().collect { students ->
-                _state.update {
-                    it.copy(students = students)
-                }
-            }
-        }
-    }
-
-    fun observeSubjectList() {
-        observeSubjectListJob?.cancel()
-
-        observeSubjectListJob = viewModelScope.launch {
-            getSubjectListUseCase().collect { subjects ->
-                _state.update {
-                    it.copy(subjects = subjects)
-                }
-            }
         }
     }
 }

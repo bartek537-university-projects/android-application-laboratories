@@ -41,6 +41,7 @@ import com.example.assistant.domain.usecase.GetStudentEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.main.getSubjectOccurrenceLabel
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.async

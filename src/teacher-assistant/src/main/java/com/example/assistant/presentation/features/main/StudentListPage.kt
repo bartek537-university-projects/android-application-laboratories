@@ -1,4 +1,4 @@
-package com.example.assistant.presentation.features
+package com.example.assistant.presentation.features.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
