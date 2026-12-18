@@ -1,3 +1,81 @@
 <resources>
     <string name="app_name">Teacher Assistant</string>
+
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="save">Save</string>
+
+    <string name="every_monday">Mondays</string>
+    <string name="every_tuesday">Tuesdays</string>
+    <string name="every_wednesday">Wednesdays</string>
+    <string name="every_thursday">Thursdays</string>
+    <string name="every_friday">Fridays</string>
+    <string name="every_saturday">Saturdays</string>
+    <string name="every_sunday">Sundays</string>
+
+    <string name="grade_points_format">%1$d pts</string>
+
+    <string name="main_student_list_title">Students</string>
+    <string name="main_add_student">Add student</string>
+    <string name="main_add_subject">Add subject</string>
+    <string name="main_students_tab_title">Students</string>
+    <string name="main_subjects_tab_title">Subjects</string>
+    <string name="create_student_form_title">Create student</string>
+    <string name="create_student_first_name_label">First name</string>
+    <string name="create_student_first_name_placeholder">Toby</string>
+    <string name="create_student_last_name_label">Last name</string>
+    <string name="create_student_last_name_placeholder">Smith</string>
+    <string name="create_student_album_number_label">Album number</string>
+    <string name="create_student_album_number_placeholder">ts430295</string>
+    <string name="error_invalid_name_characters">Field contains invalid characters.</string>
+    <string name="error_invalid_name_length">Field must contain between %1$d and %2$d characters.</string>
+    <string name="error_invalid_album_format">Field must contain valid album number (e.g. xy123).</string>
+    <string name="student_profile_menu_options">More options</string>
+    <string name="student_profile_delete">Delete student</string>
+    <string name="student_profile_subjects">Subjects (%1$d)</string>
+    <string name="student_profile_assign_subject">Assign</string>
+    <string name="subject_list_supporting_text">%1$s, %2$s - %3$s</string>
+    <string name="create_subject_form_title">Create subject</string>
+    <string name="subject_profile_delete">Delete subject</string>
+    <string name="subject_profile_students">Students (%1$d)</string>
+    <string name="subject_profile_assign_student">Assign</string>
+    <string name="assign_subject_students_title">Add students</string>
+    <string name="assign_student_subjects_title">Assign subjects</string>
+    <string name="student_subject_profile_add_grade">Add grade</string>
+    <string name="student_subject_profile_menu_options">More options</string>
+    <string name="student_subject_profile_open_student_profile">Student profile</string>
+    <string name="student_subject_profile_open_subject_profile">Subject profile</string>
+    <string name="student_subject_profile_unenroll_student_click">Remove from subject</string>
+    <string name="main_subject_list_title">Subjects</string>
+    <string name="edit_grade_screen_title_create">Add grade</string>
+    <string name="edit_grade_screen_title_edit">Edit grade</string>
+    <string name="edit_grade_screen_type_numeric_label">Numeric</string>
+    <string name="edit_grade_screen_type_points_label">Points</string>
+    <string name="edit_grade_screen_points_label">Points</string>
+    <string name="edit_grade_screen_comment_label">Comment</string>
+    <string name="edit_grade_screen_comment_length_hint">%1$d/%2$d</string>
+    <string name="student_subject_profile_grade_no_comment">(no comment)</string>
+    <string name="student_subject_profile_grade_modified_at">Modified %1$s</string>
+    <string name="edit_student_form_title">Edit student</string>
+    <string name="update">Update</string>
+    <string name="create_subject_weekday_label">Weekday</string>
+    <string name="create_subject_start_time_label">Start</string>
+    <string name="create_subject_end_time_label">End</string>
+    <string name="create_subject_time_select_action">Select</string>
+    <string name="create_subject_name_label">Name</string>
+    <string name="create_subject_name_placeholder">Android Applications</string>
+    <string name="error_start_time_after_end_time">Start time must precede end time.</string>
+    <string name="error_end_time_before_start_time">End time must follow start time.</string>
+    <string name="edit_subject_form_title">Edit subject</string>
+    <string name="grade_form_delete">Delete</string>
+    <string name="settings_title">Settings</string>
+    <string name="main_menu_options">More options</string>
+    <string name="main_open_settings">Settings</string>
+    <string name="settings_version_title">Version</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_content">Check out my GitHub repository and help me improve the app</string>
+    <string name="settings_github_link_uri">https://github.com/bartek537-university-projects/android-application-laboratories/tree/main/src/teacher-assistant</string>
+    <string name="settings_reset_title">Reset</string>
+    <string name="settings_reset_content">Delete all grades, students and subjects</string>
+
 </resources>
