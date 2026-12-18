@@ -1,4 +1,4 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +50,7 @@ import com.example.assistant.domain.usecase.GetSubjectUseCase
 import com.example.assistant.domain.usecase.ObserveGradesUseCase
 import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 import com.example.assistant.getContainer
-import com.example.assistant.presentation.components.GradeIcon
+import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent

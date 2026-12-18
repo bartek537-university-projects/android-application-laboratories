@@ -1,4 +1,4 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,8 +51,8 @@ import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.usecase.CreateGradeUseCase
 import com.example.assistant.getContainer
-import com.example.assistant.presentation.components.ConnectedButtonGroup
-import com.example.assistant.presentation.components.representation
+import com.example.assistant.presentation.shared.components.ConnectedButtonGroup
+import com.example.assistant.presentation.shared.components.representation
 import com.example.assistant.presentation.design.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

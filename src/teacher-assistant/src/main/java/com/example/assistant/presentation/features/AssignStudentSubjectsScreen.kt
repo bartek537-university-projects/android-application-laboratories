@@ -1,10 +1,11 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -21,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -35,8 +37,8 @@ import com.example.assistant.R
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.usecase.EnrollStudentUseCase
-import com.example.assistant.domain.usecase.GetSubjectEnrollmentsUseCase
-import com.example.assistant.domain.usecase.GetSubjectUseCase
+import com.example.assistant.domain.usecase.GetStudentEnrollmentsUseCase
+import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockStudent
@@ -50,24 +52,25 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @Composable
-fun AssignSubjectStudentsScreen(
-    subjectId: Subject.Id,
-    onStudentsAssign: () -> Unit,
+fun AssignStudentSubjectsScreen(
+    studentId: Student.Id,
+    onSubjectsAssign: () -> Unit,
     onDismissClick: () -> Unit,
-    viewModel: AssignSubjectStudentsScreenViewModel = viewModel(
-        key = "assign_subject_students_${subjectId.value}",
-        factory = AssignSubjectStudentsScreenViewModel.create(
-            subjectId = subjectId, onStudentsAssign = onStudentsAssign,
+    viewModel: AssignStudentSubjectsScreenViewModel = viewModel(
+        key = "assign_student_subjects_${studentId.value}",
+        factory = AssignStudentSubjectsScreenViewModel.create(
+            studentId = studentId,
+            onSubjectsAssign = onSubjectsAssign,
         ),
     ),
 ) {
     val state by viewModel.state.collectAsState()
 
-    AssignSubjectStudentsScreenContent(
-        subject = state.subject,
+    AssignStudentSubjectsScreenContent(
+        student = state.student,
         assignments = state.assignments,
-        onAssignmentChange = { studentId, isAssigned ->
-            viewModel.assignStudent(studentId, isAssigned)
+        onAssignmentChange = { subjectId, isAssigned ->
+            viewModel.assignSubject(subjectId, isAssigned)
         },
         onSaveClick = viewModel::save,
         onDismissClick = onDismissClick,
@@ -75,50 +78,50 @@ fun AssignSubjectStudentsScreen(
 }
 
 @Composable
-private fun AssignSubjectStudentsScreenContent(
-    subject: Subject?,
-    assignments: List<StudentAssignment>,
-    onAssignmentChange: (Student.Id, Boolean) -> Unit,
+private fun AssignStudentSubjectsScreenContent(
+    student: Student?,
+    assignments: List<SubjectAssignment>,
+    onAssignmentChange: (Subject.Id, Boolean) -> Unit,
     onSaveClick: () -> Unit,
     onDismissClick: () -> Unit,
 ) {
     Scaffold(
         topBar = {
-            AssignSubjectStudentsAppBar(
-                subjectName = subject?.name?.value ?: "",
+            AssignStudentSubjectsAppBar(
+                student = student,
                 onDismissClick = onDismissClick,
                 onSaveClick = onSaveClick,
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) { padding ->
-        AssignSubjectStudentsList(
+        AssignStudentSubjectsList(
             assignments = assignments,
             onAssignmentChange = onAssignmentChange,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
         )
     }
 }
 
 @Preview
 @Composable
-private fun AssignSubjectStudentsScreenContentPreview() {
+private fun AssignStudentSubjectsScreenContentPreview() {
     AppTheme {
-        AssignSubjectStudentsScreenContent(
-            subject = createMockSubject(),
+        AssignStudentSubjectsScreenContent(
+            student = createMockStudent(),
             assignments = listOf(
-                StudentAssignment(
-                    student = createMockStudent(),
+                SubjectAssignment(
+                    subject = createMockSubject(),
                     isSelected = false,
                     isEnrolled = false,
                 ),
-                StudentAssignment(
-                    student = createMockStudent(),
+                SubjectAssignment(
+                    subject = createMockSubject(),
                     isSelected = true,
                     isEnrolled = false,
                 ),
-                StudentAssignment(
-                    student = createMockStudent(),
+                SubjectAssignment(
+                    subject = createMockSubject(),
                     isSelected = true,
                     isEnrolled = true,
                 ),
@@ -131,8 +134,8 @@ private fun AssignSubjectStudentsScreenContentPreview() {
 }
 
 @Composable
-private fun AssignSubjectStudentsAppBar(
-    subjectName: String,
+private fun AssignStudentSubjectsAppBar(
+    student: Student?,
     onDismissClick: () -> Unit,
     onSaveClick: () -> Unit,
 ) {
@@ -149,12 +152,15 @@ private fun AssignSubjectStudentsAppBar(
         },
         title = {
             Text(
-                text = stringResource(R.string.assign_subject_students_title)
+                text = stringResource(R.string.assign_student_subjects_title)
             )
         },
         subtitle = {
+            val text = student?.let {
+                "${it.fullName} (${it.albumNumber.value})"
+            }
             Text(
-                text = subjectName,
+                text = text ?: "",
             )
         },
         actions = {
@@ -174,54 +180,39 @@ private fun AssignSubjectStudentsAppBar(
 }
 
 @Composable
-private fun AssignSubjectStudentsList(
-    assignments: List<StudentAssignment>,
-    onAssignmentChange: (Student.Id, Boolean) -> Unit,
+private fun AssignStudentSubjectsList(
+    assignments: List<SubjectAssignment>,
+    onAssignmentChange: (Subject.Id, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val groups = remember(assignments) {
-        // @formatter:off
-        assignments
-            .sortedWith(
-                comparator = compareBy<StudentAssignment> { it.student.lastName.value }
-                    .thenBy { it.student.firstName.value },
-            )
-            .groupBy {
-                it.student.lastName.value.first()
-            }
-        // @formatter:on
+    val items = remember(assignments) {
+        assignments.sortedWith(
+            comparator = compareBy {
+                it.subject.name.value
+            },
+        )
     }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier.padding(horizontal = 16.dp),
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(16.dp)),
     ) {
-        groups.forEach { (initial, assignments) ->
-            stickyHeader {
-                StudentListHeader(
-                    label = initial.toString(),
-                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 16.dp)
-                )
-            }
-            itemsIndexed(assignments) { index, assignment ->
-                AssignSubjectStudentsListItem(
-                    assignment = assignment,
-                    onToggleAssignment = {
-                        onAssignmentChange(assignment.student.id, !assignment.isSelected)
-                    },
-                    modifier = Modifier.clipToSection(
-                        first = index == 0,
-                        last = index == assignments.lastIndex,
-                    ),
-                )
-            }
+        items(items) { assignment ->
+            AssignStudentSubjectsListItem(
+                assignment = assignment,
+                onToggleAssignment = {
+                    onAssignmentChange(assignment.subject.id, !assignment.isSelected)
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun AssignSubjectStudentsListItem(
-    assignment: StudentAssignment,
+private fun AssignStudentSubjectsListItem(
+    assignment: SubjectAssignment,
     onToggleAssignment: () -> Unit,
     modifier: Modifier = Modifier,
 ) = with(assignment) {
@@ -242,13 +233,13 @@ private fun AssignSubjectStudentsListItem(
         content = {
             Row {
                 Text(
-                    text = student.fullName
+                    text = subject.name.value
                 )
             }
         },
         supportingContent = {
             Text(
-                text = student.albumNumber.value,
+                text = getSubjectOccurrenceLabel(subject),
             )
         },
         colors = ListItemDefaults.colors(
@@ -257,36 +248,37 @@ private fun AssignSubjectStudentsListItem(
     )
 }
 
-data class StudentAssignment(
-    val student: Student,
+
+data class SubjectAssignment(
+    val subject: Subject,
     val isSelected: Boolean,
 
     /** Whether the student is already enrolled in the subject. */
     val isEnrolled: Boolean = false,
 )
 
-data class AssignSubjectStudentsScreenState(
-    val subject: Subject? = null,
-    val assignments: List<StudentAssignment> = emptyList(),
+data class AssignStudentSubjectsScreenState(
+    val student: Student? = null,
+    val assignments: List<SubjectAssignment> = emptyList(),
 )
 
-class AssignSubjectStudentsScreenViewModel(
-    private val subjectId: Subject.Id,
-    private val onStudentsAssign: () -> Unit,
-    private val getSubjectUseCase: GetSubjectUseCase,
-    private val getSubjectEnrollmentsUseCase: GetSubjectEnrollmentsUseCase,
+class AssignStudentSubjectsScreenViewModel(
+    private val studentId: Student.Id,
+    private val onSubjectsAssign: () -> Unit,
+    private val getStudentUseCase: GetStudentUseCase,
+    private val getStudentEnrollmentsUseCase: GetStudentEnrollmentsUseCase,
     private val enrollStudentUseCase: EnrollStudentUseCase,
 ) : ViewModel() {
 
     companion object {
-        fun create(subjectId: Subject.Id, onStudentsAssign: () -> Unit) = viewModelFactory {
+        fun create(studentId: Student.Id, onSubjectsAssign: () -> Unit) = viewModelFactory {
             initializer {
                 with(getContainer()) {
-                    AssignSubjectStudentsScreenViewModel(
-                        subjectId = subjectId,
-                        onStudentsAssign = onStudentsAssign,
-                        getSubjectUseCase = getSubjectUseCase,
-                        getSubjectEnrollmentsUseCase = getSubjectEnrollmentsUseCase,
+                    AssignStudentSubjectsScreenViewModel(
+                        studentId = studentId,
+                        onSubjectsAssign = onSubjectsAssign,
+                        getStudentUseCase = getStudentUseCase,
+                        getStudentEnrollmentsUseCase = getStudentEnrollmentsUseCase,
                         enrollStudentUseCase = enrollStudentUseCase,
                     )
                 }
@@ -294,39 +286,39 @@ class AssignSubjectStudentsScreenViewModel(
         }
     }
 
-    private val _state = MutableStateFlow(AssignSubjectStudentsScreenState())
+    private val _state = MutableStateFlow(AssignStudentSubjectsScreenState())
 
-    val state: StateFlow<AssignSubjectStudentsScreenState> = _state.asStateFlow()
+    val state: StateFlow<AssignStudentSubjectsScreenState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val subject = getSubjectUseCase(
-                subjectId = subjectId,
+            val student = getStudentUseCase(
+                studentId = studentId,
             )
             _state.update {
-                it.copy(subject = subject)
+                it.copy(student = student)
             }
         }
         viewModelScope.launch {
-            val enrollments = getSubjectEnrollmentsUseCase(
-                subjectId = subjectId,
+            val enrollments = getStudentEnrollmentsUseCase(
+                studentId = studentId,
             )
-            val students = enrollments.map {
-                StudentAssignment(
-                    student = it.student,
+            val subjects = enrollments.map {
+                SubjectAssignment(
+                    subject = it.subject,
                     isSelected = it.isEnrolled,
                     isEnrolled = it.isEnrolled,
                 )
             }
             _state.update {
-                it.copy(assignments = students)
+                it.copy(assignments = subjects)
             }
         }
     }
 
-    fun assignStudent(studentId: Student.Id, isAssigned: Boolean) {
+    fun assignSubject(subjectId: Subject.Id, isAssigned: Boolean) {
         val assignment = _state.value.assignments.firstOrNull {
-            it.student.id == studentId
+            it.subject.id == subjectId
         }
 
         if (assignment == null) {
@@ -338,8 +330,7 @@ class AssignSubjectStudentsScreenViewModel(
 
         _state.update { state ->
             val assignments = state.assignments.map {
-                // Rewrite only the changed student.
-                if (it.student.id != studentId) {
+                if (it.subject.id != subjectId) {
                     return@map it
                 }
                 assignment.copy(
@@ -354,18 +345,17 @@ class AssignSubjectStudentsScreenViewModel(
     }
 
     fun save() {
-        val studentsToAssign = _state.value.assignments //
-            .filter { it.isSelected && !it.isEnrolled } //
-            .map { it.student }
+        val subjectsToAssign = _state.value.assignments //
+            .filter { it.isSelected && !it.isEnrolled }.map { it.subject }
 
         viewModelScope.launch {
-            studentsToAssign.map { student ->
+            subjectsToAssign.map { subject ->
                 async {
-                    enrollStudentUseCase(student.id, subjectId)
+                    enrollStudentUseCase(studentId, subject.id)
                 }
             }.awaitAll()
 
-            onStudentsAssign()
+            onSubjectsAssign()
         }
     }
 }

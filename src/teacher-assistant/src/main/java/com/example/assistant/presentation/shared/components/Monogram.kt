@@ -1,4 +1,4 @@
-package com.example.assistant.presentation.components
+package com.example.assistant.presentation.shared.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

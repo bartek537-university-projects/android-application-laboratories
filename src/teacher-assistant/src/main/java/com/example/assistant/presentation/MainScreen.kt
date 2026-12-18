@@ -33,6 +33,8 @@ import com.example.assistant.domain.usecase.GetStudentListUseCase
 import com.example.assistant.domain.usecase.GetSubjectListUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.StudentListPage
+import com.example.assistant.presentation.features.SubjectListPage
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
 import kotlinx.coroutines.Job

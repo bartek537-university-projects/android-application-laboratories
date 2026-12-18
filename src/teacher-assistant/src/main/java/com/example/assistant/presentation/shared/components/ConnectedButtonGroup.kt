@@ -1,4 +1,4 @@
-package com.example.assistant.presentation.components
+package com.example.assistant.presentation.shared.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

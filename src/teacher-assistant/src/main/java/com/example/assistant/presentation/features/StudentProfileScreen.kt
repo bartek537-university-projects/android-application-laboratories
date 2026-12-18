@@ -1,4 +1,4 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +54,7 @@ import com.example.assistant.domain.usecase.DeleteStudentUseCase
 import com.example.assistant.domain.usecase.ObserveStudentUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
 import com.example.assistant.getContainer
-import com.example.assistant.presentation.components.GradeIcon
+import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
@@ -74,6 +74,7 @@ fun StudentProfileScreen(
     onAssignSubjectClick: () -> Unit,
     onSubjectClick: (Subject.Id) -> Unit,
     viewModel: StudentProfileScreenViewModel = viewModel(
+        key = "_student_profile_${studentId.value}",
         factory = StudentProfileScreenViewModel.create(studentId, onStudentDeleted),
     ),
 ) {
