@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.domain.model.Grade
+import com.example.assistant.domain.usecase.DeleteGradeUseCase
+import com.example.assistant.domain.usecase.DeleteStudentUseCase
 import com.example.assistant.domain.usecase.GetGradeUseCase
 import com.example.assistant.domain.usecase.UpdateGradeUseCase
 import com.example.assistant.getContainer
@@ -19,6 +21,7 @@ class EditGradeScreenViewModel(
     private val onGradeUpdate: () -> Unit,
     private val getGradeUseCase: GetGradeUseCase,
     private val updateGradeUseCase: UpdateGradeUseCase,
+    private val deleteGradeUseCase: DeleteGradeUseCase,
 ) : ViewModel() {
 
     companion object {
@@ -35,6 +38,7 @@ class EditGradeScreenViewModel(
                         onGradeUpdate = onGradeUpdate,
                         getGradeUseCase = getGradeUseCase,
                         updateGradeUseCase = updateGradeUseCase,
+                        deleteGradeUseCase = deleteGradeUseCase,
                     )
                 }
             }
@@ -83,6 +87,13 @@ class EditGradeScreenViewModel(
             } else {
                 onGradeUpdate()
             }
+        }
+    }
+
+    fun delete() {
+        viewModelScope.launch {
+            deleteGradeUseCase(gradeId)
+            onDismiss()
         }
     }
 }

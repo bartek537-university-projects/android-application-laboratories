@@ -7,7 +7,7 @@ class DeleteGradeUseCase (
     private val gradeRepository: GradeRepository,
 ) {
 
-    suspend fun invoke(gradeId: Grade.Id) {
+    suspend operator fun invoke(gradeId: Grade.Id) {
         val grade = gradeRepository.findSingleById(gradeId) ?: return
 
         gradeRepository.delete(grade)
