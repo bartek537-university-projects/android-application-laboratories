@@ -11,5 +11,7 @@ interface GradeRepository {
         studentId: Student.Id, subjectId: Subject.Id,
     ): Flow<List<Grade>>
 
+    suspend fun findSingleById(gradeId: Grade.Id): Grade?
     suspend fun upsert(grade: Grade)
+    suspend fun delete(grade: Grade)
 }

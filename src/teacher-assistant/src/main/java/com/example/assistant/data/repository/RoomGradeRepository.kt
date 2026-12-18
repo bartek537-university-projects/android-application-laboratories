@@ -25,8 +25,17 @@ class RoomGradeRepository(
             }
     }
 
+    override suspend fun findSingleById(gradeId: Grade.Id): Grade? {
+        return gradeDao.findSingleById(gradeId.value)?.toDomain()
+    }
+
     override suspend fun upsert(grade: Grade) {
         val entity = grade.toEntity()
         gradeDao.upsert(entity)
+    }
+
+    override suspend fun delete(grade: Grade) {
+        val entity = grade.toEntity()
+        gradeDao.delete(entity)
     }
 }
