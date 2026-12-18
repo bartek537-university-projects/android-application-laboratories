@@ -1,38 +1,31 @@
-package com.example.assistant.presentation
+package com.example.assistant.presentation.features.subject_form
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.assistant.R
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.domain.usecase.CreateSubjectUseCase
-import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import com.example.assistant.presentation.shared.components.DayOfWeekFormField
+import com.example.assistant.presentation.shared.components.TextFormField
+import com.example.assistant.presentation.shared.components.TimeFormField
 import java.time.DayOfWeek
-import java.time.LocalTime
 
 @Composable
 fun CreateSubjectScreen(
@@ -42,32 +35,47 @@ fun CreateSubjectScreen(
         factory = CreateSubjectScreenViewModel.create { onSubjectSave(it.id) },
     ),
 ) {
-    val state = viewModel.state.collectAsState()
-
     CreateSubjectScreenContent(
-        onSaveSubjectClick = {
-            viewModel.onSaveSubject()
-        },
         onDismissClick = onDismissClick,
+        onSaveSubjectClick = {
+            viewModel.save()
+        },
+        isSaveEnabled = viewModel.isValid,
+        subjectNameField = viewModel.subjectNameField,
+        weekdayField = viewModel.weekdayField,
+        startTimeField = viewModel.startTimeField,
+        endTimeField = viewModel.endTimeField,
     )
 }
 
 @Composable
 private fun CreateSubjectScreenContent(
-    onSaveSubjectClick: () -> Unit,
     onDismissClick: () -> Unit,
+    onSaveSubjectClick: () -> Unit,
+    isSaveEnabled: Boolean,
+    subjectNameField: TextFormField,
+    weekdayField: DayOfWeekFormField,
+    startTimeField: TimeFormField,
+    endTimeField: TimeFormField,
 ) {
     Scaffold(
         topBar = {
             CreateSubjectTopBar(
                 onDismissClick = onDismissClick,
                 onSaveClick = onSaveSubjectClick,
+                isSaveEnabled = isSaveEnabled,
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) { padding ->
-        CreateSubjectForm(
-            modifier = Modifier.padding(padding),
+        SubjectForm(
+            subjectNameField = subjectNameField,
+            weekdayField = weekdayField,
+            startTimeField = startTimeField,
+            endTimeField = endTimeField,
+            modifier = Modifier
+                .padding(padding)
+                .padding(top = 4.dp)
         )
     }
 }
@@ -77,8 +85,24 @@ private fun CreateSubjectScreenContent(
 private fun CreateSubjectScreenContentPreview() {
     AppTheme {
         CreateSubjectScreenContent(
-            onSaveSubjectClick = {},
             onDismissClick = {},
+            onSaveSubjectClick = {},
+            isSaveEnabled = false,
+            subjectNameField = TextFormField(
+                state = TextFieldState(initialText = "Android Applications"),
+                validator = { null },
+            ),
+            weekdayField = DayOfWeekFormField(
+                validator = { null },
+            ),
+            startTimeField = TimeFormField(
+                state = TimePickerState(8, 15, is24Hour = true),
+                validator = { null },
+            ),
+            endTimeField = TimeFormField(
+                state = TimePickerState(9, 45, is24Hour = true),
+                validator = { null },
+            ),
         )
     }
 }
@@ -87,6 +111,7 @@ private fun CreateSubjectScreenContentPreview() {
 private fun CreateSubjectTopBar(
     onDismissClick: () -> Unit,
     onSaveClick: () -> Unit,
+    isSaveEnabled: Boolean,
 ) {
     TopAppBar(
         navigationIcon = {
@@ -107,6 +132,7 @@ private fun CreateSubjectTopBar(
         actions = {
             Button(
                 onClick = onSaveClick,
+                enabled = isSaveEnabled,
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Text(
@@ -118,47 +144,4 @@ private fun CreateSubjectTopBar(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     )
-}
-
-@Composable
-private fun CreateSubjectForm(
-    modifier: Modifier = Modifier,
-) {
-
-}
-
-class CreateSubjectScreenState
-
-class CreateSubjectScreenViewModel(
-    private val onSubjectSave: (Subject) -> Unit,
-    private val createSubjectUseCase: CreateSubjectUseCase,
-) : ViewModel() {
-
-    companion object {
-        fun create(onSubjectSave: (Subject) -> Unit) = viewModelFactory {
-            initializer {
-                with(getContainer()) {
-                    CreateSubjectScreenViewModel(
-                        onSubjectSave, createSubjectUseCase,
-                    )
-                }
-            }
-        }
-    }
-
-    private val _state = MutableStateFlow(CreateSubjectScreenState())
-
-    val state: StateFlow<CreateSubjectScreenState> = _state.asStateFlow()
-
-    fun onSaveSubject() {
-        viewModelScope.launch {
-            val student = createSubjectUseCase(
-                "Test subject",
-                DayOfWeek.WEDNESDAY,
-                startTime = LocalTime.of(10, 20),
-                endTime = LocalTime.of(12, 30)
-            )
-            onSubjectSave(student)
-        }
-    }
 }

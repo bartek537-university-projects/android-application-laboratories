@@ -59,5 +59,13 @@
     <string name="student_subject_profile_grade_modified_at">Modified %1$s</string>
     <string name="edit_student_form_title">Edit student</string>
     <string name="update">Update</string>
+    <string name="create_subject_weekday_label">Weekday</string>
+    <string name="create_subject_start_time_label">Start</string>
+    <string name="create_subject_end_time_label">End</string>
+    <string name="create_subject_time_select_action">Select</string>
+    <string name="create_subject_name_label">Name</string>
+    <string name="create_subject_name_placeholder">Android Applications</string>
+    <string name="error_start_time_after_end_time">Start time must precede end time.</string>
+    <string name="error_end_time_before_start_time">End time must follow start time.</string>
 
 </resources>

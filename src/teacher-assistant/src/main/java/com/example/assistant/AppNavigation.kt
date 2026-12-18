@@ -13,7 +13,6 @@ import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.presentation.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.AssignSubjectStudentsScreen
-import com.example.assistant.presentation.CreateSubjectScreen
 import com.example.assistant.presentation.EditGradeScreen
 import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.StudentProfileScreen
@@ -21,6 +20,7 @@ import com.example.assistant.presentation.StudentSubjectProfileScreen
 import com.example.assistant.presentation.SubjectProfileScreen
 import com.example.assistant.presentation.features.student_form.CreateStudentScreen
 import com.example.assistant.presentation.features.student_form.EditStudentScreen
+import com.example.assistant.presentation.features.subject_form.CreateSubjectScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -98,12 +98,12 @@ fun AppNavigation() {
                 ),
             ) {
                 CreateStudentScreen(
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
                     onStudentSave = { studentId ->
                         backstack.removeLastOrNull()
                         backstack.add(StudentProfile(studentId.value))
-                    },
-                    onDismissClick = {
-                        backstack.removeLastOrNull()
                     },
                 )
             }
@@ -119,10 +119,10 @@ fun AppNavigation() {
 
                 EditStudentScreen(
                     studentId = studentId,
-                    onStudentUpdate = {
+                    onDismissClick = {
                         backstack.removeLastOrNull()
                     },
-                    onDismissClick = {
+                    onStudentUpdate = {
                         backstack.removeLastOrNull()
                     },
                 )
@@ -136,12 +136,12 @@ fun AppNavigation() {
                 ),
             ) {
                 CreateSubjectScreen(
-                    onSubjectSave = { subjectId ->
-                        backstack.removeLastOrNull()
-//                        backstack.add(SubjectProfile(subjectId.value))
-                    },
                     onDismissClick = {
                         backstack.removeLastOrNull()
+                    },
+                    onSubjectSave = { subjectId ->
+                        backstack.removeLastOrNull()
+                        backstack.add(SubjectProfile(subjectId.value))
                     },
                 )
             }
