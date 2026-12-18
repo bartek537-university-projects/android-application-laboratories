@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -25,6 +27,8 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,8 +36,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.contentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -114,6 +120,10 @@ private fun StudentSubjectProfileScreenContent(
     onAddGradeClick: () -> Unit,
     onEditGradeClick: (Grade.Id) -> Unit,
 ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+        rememberTopAppBarState(),
+    )
+
     Scaffold(
         topBar = {
             StudentSubjectProfileAppBar(
@@ -123,6 +133,7 @@ private fun StudentSubjectProfileScreenContent(
                 onOpenStudentProfileClick = onOpenStudentProfileClick,
                 onOpenSubjectProfileClick = onOpenSubjectProfileClick,
                 onUnenrollStudentClick = onUnenrollStudentClick,
+                scrollBehavior = scrollBehavior,
             )
         },
         floatingActionButton = {
@@ -131,10 +142,12 @@ private fun StudentSubjectProfileScreenContent(
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         StudentSubjectProfileGradeList(
             grades = grades,
             modifier = Modifier
+                .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
             onGradeClick = onEditGradeClick,
@@ -179,6 +192,7 @@ private fun StudentSubjectProfileAppBar(
     onOpenStudentProfileClick: () -> Unit,
     onOpenSubjectProfileClick: () -> Unit,
     onUnenrollStudentClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior,
 ) {
     MediumFlexibleTopAppBar(
         navigationIcon = {
@@ -220,6 +234,7 @@ private fun StudentSubjectProfileAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
+        scrollBehavior = scrollBehavior,
     )
 }
 
