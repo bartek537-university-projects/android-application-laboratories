@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -54,9 +53,10 @@ import com.example.assistant.domain.usecase.DeleteSubjectUseCase
 import com.example.assistant.domain.usecase.ObserveStudentsWithGradesUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectUseCase
 import com.example.assistant.getContainer
-import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.main.clipToSection
 import com.example.assistant.presentation.features.main.getSubjectOccurrenceLabel
+import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
@@ -292,17 +292,29 @@ private fun SubjectProfileStudentList(
     onStudentClick: (Student.Id) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val items = remember(students) {
+        // @formatter:off
+        students.sortedWith(
+            comparator = compareBy<StudentWithGrades, String>(String.CASE_INSENSITIVE_ORDER) { it.student.lastName.value }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.student.firstName.value },
+        )
+        // @formatter:on
+    }
+
     LazyColumn(
-        modifier = modifier.clip(RoundedCornerShape(16.dp)),
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        items(students) {
+        itemsIndexed(items) { index, item ->
             SubjectProfileStudentListItem(
-                student = it.student,
-                grades = it.grades,
+                student = item.student, grades = item.grades,
                 onClick = {
-                    onStudentClick(it.student.id)
+                    onStudentClick(item.student.id)
                 },
+                modifier = Modifier.clipToSection(
+                    first = index == 0, last = index == items.lastIndex
+                ),
             )
         }
     }
@@ -313,6 +325,7 @@ private fun SubjectProfileStudentListItem(
     student: Student,
     grades: List<Grade>,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     ListItem(
         onClick = onClick,
@@ -356,6 +369,7 @@ private fun SubjectProfileStudentListItem(
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
+        modifier = modifier,
     )
 }
 

@@ -1,6 +1,7 @@
 package com.example.assistant.presentation.features
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -185,11 +186,11 @@ private fun AssignSubjectStudentsList(
         // @formatter:off
         assignments
             .sortedWith(
-                comparator = compareBy<StudentAssignment> { it.student.lastName.value }
-                    .thenBy { it.student.firstName.value },
+                comparator = compareBy<StudentAssignment, String>(String.CASE_INSENSITIVE_ORDER) { it.student.lastName.value }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.student.firstName.value },
             )
             .groupBy {
-                it.student.lastName.value.first()
+                it.student.lastName.value.first().uppercase()
             }
         // @formatter:on
     }
@@ -197,11 +198,12 @@ private fun AssignSubjectStudentsList(
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = modifier.padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         groups.forEach { (initial, assignments) ->
-            stickyHeader {
+            item {
                 StudentListHeader(
-                    label = initial.toString(),
+                    label = initial,
                     modifier = Modifier.padding(vertical = 6.dp, horizontal = 16.dp)
                 )
             }

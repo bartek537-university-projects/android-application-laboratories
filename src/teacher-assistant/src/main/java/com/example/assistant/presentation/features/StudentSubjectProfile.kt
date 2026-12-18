@@ -3,12 +3,14 @@ package com.example.assistant.presentation.features
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -52,6 +54,7 @@ import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.shared.components.GradeIcon
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.main.clipToSection
 import com.example.assistant.presentation.shared.createMockGrade
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
@@ -320,12 +323,16 @@ private fun StudentSubjectProfileGradeList(
 ) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.clip(RoundedCornerShape(16.dp)),
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = 48.dp),
     ) {
-        items(grades) { grade ->
+        itemsIndexed(grades) { index, grade ->
             StudentSubjectProfileGradeListItem(
                 grade = grade,
                 onClick = { onGradeClick(grade.id) },
+                modifier = Modifier.clipToSection(
+                    first = index == 0, last = index == grades.lastIndex,
+                )
             )
         }
     }
@@ -335,6 +342,7 @@ private fun StudentSubjectProfileGradeList(
 private fun StudentSubjectProfileGradeListItem(
     grade: Grade,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val comment = grade.comment.ifEmpty {
         stringResource(R.string.student_subject_profile_grade_no_comment)
@@ -368,6 +376,7 @@ private fun StudentSubjectProfileGradeListItem(
             )
         },
         onClick = onClick,
+        modifier = modifier,
     )
 }
 

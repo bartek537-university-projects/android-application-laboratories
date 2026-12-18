@@ -1,10 +1,10 @@
 package com.example.assistant.presentation.features.main
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,21 +55,23 @@ private fun SubjectList(
     modifier: Modifier = Modifier,
 ) {
     val sorted = remember(subjects) {
-        subjects.sortedWith(comparator = compareBy { it.name.value })
+        subjects.sortedWith(
+            comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.name.value },
+        )
     }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier
-            .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(16.dp)),
+        modifier = modifier.padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
     ) {
-        items(sorted) { subject ->
+        itemsIndexed(sorted) { index, subject ->
             SubjectListItem(
-                subject = subject,
-                onClick = {
+                subject = subject, onClick = {
                     onSubjectClick(subject)
-                },
+                }, modifier = Modifier.clipToSection(
+                    first = index == 0, last = index == sorted.lastIndex,
+                )
             )
         }
     }

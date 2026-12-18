@@ -1,11 +1,11 @@
 package com.example.assistant.presentation.features
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -22,7 +22,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -41,6 +40,7 @@ import com.example.assistant.domain.usecase.GetStudentEnrollmentsUseCase
 import com.example.assistant.domain.usecase.GetStudentUseCase
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.features.main.clipToSection
 import com.example.assistant.presentation.features.main.getSubjectOccurrenceLabel
 import com.example.assistant.presentation.shared.createMockStudent
 import com.example.assistant.presentation.shared.createMockSubject
@@ -188,24 +188,24 @@ private fun AssignStudentSubjectsList(
 ) {
     val items = remember(assignments) {
         assignments.sortedWith(
-            comparator = compareBy {
-                it.subject.name.value
-            },
+            comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.subject.name.value },
         )
     }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier
-            .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(16.dp)),
+        modifier = modifier.padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
     ) {
-        items(items) { assignment ->
+        itemsIndexed(items) { index, assignment ->
             AssignStudentSubjectsListItem(
                 assignment = assignment,
                 onToggleAssignment = {
                     onAssignmentChange(assignment.subject.id, !assignment.isSelected)
                 },
+                modifier = Modifier.clipToSection(
+                    first = index == 0, last = index == items.lastIndex,
+                ),
             )
         }
     }

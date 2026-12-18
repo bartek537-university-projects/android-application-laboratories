@@ -1,6 +1,7 @@
 package com.example.assistant.presentation.features.main
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -17,8 +18,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.assistant.domain.model.Student
-import com.example.assistant.presentation.shared.components.Monogram
 import com.example.assistant.presentation.design.AppTheme
+import com.example.assistant.presentation.shared.components.Monogram
 import com.example.assistant.presentation.shared.createMockStudent
 
 @Composable
@@ -58,11 +59,11 @@ private fun StudentList(
         // @formatter:off
         students
             .sortedWith(
-                comparator = compareBy<Student> { it.lastName.value }
-                    .thenBy { it.firstName.value },
+                comparator = compareBy<Student, String>(String.CASE_INSENSITIVE_ORDER) { it.lastName.value }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.firstName.value },
             )
             .groupBy {
-                it.lastName.value.first()
+                it.lastName.value.first().uppercase()
             }
         // @formatter:on
     }
@@ -70,11 +71,12 @@ private fun StudentList(
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = modifier.padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         groups.forEach { (initial, students) ->
-            stickyHeader {
+            item {
                 StudentListHeader(
-                    label = initial.toString(),
+                    label = initial,
                     modifier = Modifier.padding(vertical = 6.dp, horizontal = 16.dp)
                 )
             }
