@@ -12,23 +12,27 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
-import com.example.assistant.presentation.features.main.MainScreen
 import com.example.assistant.presentation.features.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.features.AssignSubjectStudentsScreen
 import com.example.assistant.presentation.features.StudentProfileScreen
 import com.example.assistant.presentation.features.StudentSubjectProfileScreen
 import com.example.assistant.presentation.features.SubjectProfileScreen
+import com.example.assistant.presentation.features.grade_form.CreateGradeScreen
+import com.example.assistant.presentation.features.grade_form.EditGradeScreen
+import com.example.assistant.presentation.features.main.MainScreen
+import com.example.assistant.presentation.features.settings.SettingsScreen
 import com.example.assistant.presentation.features.student_form.CreateStudentScreen
 import com.example.assistant.presentation.features.student_form.EditStudentScreen
 import com.example.assistant.presentation.features.subject_form.CreateSubjectScreen
 import com.example.assistant.presentation.features.subject_form.EditSubjectScreen
-import com.example.assistant.presentation.features.grade_form.CreateGradeScreen
-import com.example.assistant.presentation.features.grade_form.EditGradeScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
 @Serializable
 data object Main : NavKey
+
+@Serializable
+data object Settings : NavKey
 
 @Serializable
 data object CreateStudentForm : NavKey
@@ -85,6 +89,9 @@ fun AppNavigation() {
         entryProvider = entryProvider {
             entry<Main> {
                 MainScreen(
+                    onSettingsClick = {
+                        backstack.add(Settings)
+                    },
                     onStudentClick = { studentId ->
                         backstack.add(StudentProfile(studentId.value))
                     },
@@ -98,6 +105,12 @@ fun AppNavigation() {
                         backstack.add(CreateSubjectForm)
                     },
                 )
+            }
+            entry<Settings> {
+                SettingsScreen(
+                    onBackClick = {
+                        backstack.removeLastOrNull()
+                    })
             }
             entry<CreateStudentForm>(
                 metadata = DialogSceneStrategy.dialog(

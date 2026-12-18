@@ -1,9 +1,15 @@
 package com.example.assistant.presentation.features.main
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -13,6 +19,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -28,6 +37,7 @@ import com.example.assistant.presentation.shared.createMockSubject
 
 @Composable
 fun MainScreen(
+    onSettingsClick: () -> Unit,
     onStudentClick: (Student.Id) -> Unit,
     onSubjectClick: (Subject.Id) -> Unit,
     onAddStudentClick: () -> Unit,
@@ -40,6 +50,7 @@ fun MainScreen(
         students = state.students,
         subjects = state.subjects,
         tab = state.tab,
+        onSettingsClick = onSettingsClick,
         onNavigate = viewModel::navigateTo,
         onAddStudentClick = onAddStudentClick,
         onAddSubjectClick = onAddSubjectClick,
@@ -57,6 +68,7 @@ private fun MainScreenContent(
     students: List<Student>,
     subjects: List<Subject>,
     tab: MainScreenDestination,
+    onSettingsClick: () -> Unit,
     onNavigate: (MainScreenDestination) -> Unit,
     onAddStudentClick: () -> Unit,
     onAddSubjectClick: () -> Unit,
@@ -66,8 +78,8 @@ private fun MainScreenContent(
     Scaffold(
         topBar = {
             when (tab) {
-                MainScreenDestination.STUDENT_LIST -> MainScreenStudentsTopBar()
-                MainScreenDestination.SUBJECT_LIST -> MainScreenSubjectsTopBar()
+                MainScreenDestination.STUDENT_LIST -> MainScreenStudentsTopBar(onSettingsClick = onSettingsClick)
+                MainScreenDestination.SUBJECT_LIST -> MainScreenSubjectsTopBar(onSettingsClick = onSettingsClick)
             }
         },
         floatingActionButton = {
@@ -114,6 +126,7 @@ private fun MainScreenContentPreview() {
                 createMockSubject(),
             ),
             tab = MainScreenDestination.SUBJECT_LIST,
+            onSettingsClick = {},
             onNavigate = {},
             onAddStudentClick = {},
             onAddSubjectClick = {},
@@ -124,11 +137,18 @@ private fun MainScreenContentPreview() {
 }
 
 @Composable
-private fun MainScreenStudentsTopBar() {
+private fun MainScreenStudentsTopBar(
+    onSettingsClick: () -> Unit,
+) {
     TopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.main_student_list_title),
+            )
+        },
+        actions = {
+            MainScreenDropDownMenu(
+                onOpenSettingsClick = onSettingsClick,
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -138,17 +158,68 @@ private fun MainScreenStudentsTopBar() {
 }
 
 @Composable
-private fun MainScreenSubjectsTopBar() {
+private fun MainScreenSubjectsTopBar(
+    onSettingsClick: () -> Unit,
+) {
     TopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.main_subject_list_title),
             )
         },
+        actions = {
+            MainScreenDropDownMenu(
+                onOpenSettingsClick = onSettingsClick,
+            )
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     )
+}
+
+@Composable
+private fun MainScreenDropDownMenu(
+    onOpenSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier,
+    ) {
+        IconButton(
+            onClick = { expanded = true },
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_menu_24),
+                contentDescription = stringResource(R.string.main_menu_options),
+            )
+        }
+        DropdownMenuPopup(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuGroup(
+                shapes = MenuDefaults.groupShapes(),
+            ) {
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_settings_24),
+                            contentDescription = null,
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = stringResource(R.string.main_open_settings),
+                        )
+                    },
+                    onClick = onOpenSettingsClick,
+                )
+            }
+        }
+    }
 }
 
 @Composable

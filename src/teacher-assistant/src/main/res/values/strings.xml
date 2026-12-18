@@ -69,5 +69,14 @@
     <string name="error_end_time_before_start_time">End time must follow start time.</string>
     <string name="edit_subject_form_title">Edit subject</string>
     <string name="grade_form_delete">Delete</string>
+    <string name="settings_title">Settings</string>
+    <string name="main_menu_options">More options</string>
+    <string name="main_open_settings">Settings</string>
+    <string name="settings_version_title">Version</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_content">Check out my GitHub repository and help me improve the app</string>
+    <string name="settings_github_link_uri">https://github.com/bartek537-university-projects/android-application-laboratories/tree/main/src/teacher-assistant</string>
+    <string name="settings_reset_title">Reset</string>
+    <string name="settings_reset_content">Delete all grades, students and subjects</string>
 
 </resources>
