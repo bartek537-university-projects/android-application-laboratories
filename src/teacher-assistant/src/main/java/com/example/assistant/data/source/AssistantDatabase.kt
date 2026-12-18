@@ -10,6 +10,7 @@ import com.example.assistant.data.source.converters.InstantConverter
 import com.example.assistant.data.source.converters.LocalTimeConverter
 import com.example.assistant.data.source.dao.EnrollmentDao
 import com.example.assistant.data.source.dao.GradeDao
+import com.example.assistant.data.source.dao.MaintenanceDao
 import com.example.assistant.data.source.dao.StudentDao
 import com.example.assistant.data.source.dao.SubjectDao
 import com.example.assistant.data.source.dto.EnrollmentDto
@@ -26,8 +27,10 @@ import com.example.assistant.data.source.dto.SubjectDto
     LocalTimeConverter::class,
 )
 abstract class AssistantDatabase : RoomDatabase() {
+
     abstract fun enrollmentDao(): EnrollmentDao
     abstract fun gradeDao(): GradeDao
+    abstract fun maintenanceDao(): MaintenanceDao
     abstract fun studentDao(): StudentDao
     abstract fun subjectDao(): SubjectDao
 

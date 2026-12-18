@@ -6,7 +6,7 @@ import com.example.assistant.domain.model.Subject
 import com.example.assistant.domain.repository.GradeRepository
 
 class CreateGradeUseCase(
-    val gradeRepository: GradeRepository,
+    private val gradeRepository: GradeRepository,
 ) {
 
     suspend operator fun invoke(

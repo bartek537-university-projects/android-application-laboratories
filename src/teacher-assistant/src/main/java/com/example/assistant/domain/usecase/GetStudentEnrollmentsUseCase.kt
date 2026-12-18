@@ -5,7 +5,7 @@ import com.example.assistant.domain.model.aggregates.StudentEnrollment
 import com.example.assistant.domain.repository.EnrollmentRepository
 
 class GetStudentEnrollmentsUseCase(
-    val enrollmentRepository: EnrollmentRepository,
+    private val enrollmentRepository: EnrollmentRepository,
 ) {
 
     suspend operator fun invoke(studentId: Student.Id): List<StudentEnrollment> {

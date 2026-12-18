@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.assistant.data.repository.RoomEnrollmentRepository
 import com.example.assistant.data.repository.RoomGradeRepository
+import com.example.assistant.data.repository.RoomMaintenanceRepository
 import com.example.assistant.data.repository.RoomStudentRepository
 import com.example.assistant.data.repository.RoomSubjectRepository
 import com.example.assistant.data.source.AssistantDatabase
 import com.example.assistant.data.source.createAssistantDatabase
 import com.example.assistant.domain.repository.EnrollmentRepository
 import com.example.assistant.domain.repository.GradeRepository
+import com.example.assistant.domain.repository.MaintenanceRepository
 import com.example.assistant.domain.repository.StudentRepository
 import com.example.assistant.domain.repository.SubjectRepository
 import com.example.assistant.domain.usecase.CreateGradeUseCase
@@ -32,17 +34,20 @@ import com.example.assistant.domain.usecase.ObserveStudentUseCase
 import com.example.assistant.domain.usecase.ObserveStudentsWithGradesUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
+import com.example.assistant.domain.usecase.ResetDatabaseUseCase
 import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 import com.example.assistant.domain.usecase.UpdateGradeUseCase
 import com.example.assistant.domain.usecase.UpdateStudentUseCase
 import com.example.assistant.domain.usecase.UpdateSubjectUseCase
 
 interface AppContainer {
+    val maintenanceRepository: MaintenanceRepository
     val enrollmentRepository: EnrollmentRepository
     val gradeRepository: GradeRepository
     val studentRepository: StudentRepository
     val subjectRepository: SubjectRepository
 
+    val resetDatabaseUseCase: ResetDatabaseUseCase
     val getStudentListUseCase: GetStudentListUseCase
     val getStudentUseCase: GetStudentUseCase
     val observeStudentUseCase: ObserveStudentUseCase
@@ -76,6 +81,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     private val database: AssistantDatabase = createAssistantDatabase(context)
 
+    override val maintenanceRepository: MaintenanceRepository by lazy {
+        RoomMaintenanceRepository(database.maintenanceDao())
+    }
     override val enrollmentRepository: EnrollmentRepository by lazy {
         RoomEnrollmentRepository(database.enrollmentDao())
     }
@@ -89,6 +97,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
         RoomSubjectRepository(database.subjectDao())
     }
 
+    override val resetDatabaseUseCase: ResetDatabaseUseCase
+        get() = ResetDatabaseUseCase(maintenanceRepository)
     override val getStudentListUseCase: GetStudentListUseCase
         get() = GetStudentListUseCase(studentRepository)
     override val getStudentUseCase: GetStudentUseCase
