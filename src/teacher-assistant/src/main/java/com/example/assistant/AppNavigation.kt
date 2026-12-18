@@ -9,12 +9,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.example.assistant.domain.model.Grade
 import com.example.assistant.domain.model.Student
 import com.example.assistant.domain.model.Subject
+import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.features.AssignStudentSubjectsScreen
 import com.example.assistant.presentation.features.AssignSubjectStudentsScreen
-import com.example.assistant.presentation.features.EditGradeScreen
-import com.example.assistant.presentation.MainScreen
 import com.example.assistant.presentation.features.StudentProfileScreen
 import com.example.assistant.presentation.features.StudentSubjectProfileScreen
 import com.example.assistant.presentation.features.SubjectProfileScreen
@@ -22,6 +22,8 @@ import com.example.assistant.presentation.features.student_form.CreateStudentScr
 import com.example.assistant.presentation.features.student_form.EditStudentScreen
 import com.example.assistant.presentation.features.subject_form.CreateSubjectScreen
 import com.example.assistant.presentation.features.subject_form.EditSubjectScreen
+import com.example.assistant.presentation.features.grade_form.CreateGradeScreen
+import com.example.assistant.presentation.features.grade_form.EditGradeScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -57,6 +59,10 @@ data class StudentSubjectProfile(val studentId: Uuid, val subjectId: Uuid) : Nav
 
 @Serializable
 data class AddGrade(val studentId: Uuid, val subjectId: Uuid) : NavKey
+
+@Serializable
+data class EditGrade(val gradeId: Uuid) : NavKey
+
 
 // TODO: Remove targets from event listener signatures in screens,
 //       where that information could be read from the nav key.
@@ -276,8 +282,8 @@ fun AppNavigation() {
                     onAddGradeClick = {
                         backstack.add(AddGrade(studentId.value, subjectId.value))
                     },
-                    onEditGradeClick = {
-                        // TODO
+                    onEditGradeClick = { gradeId ->
+                        backstack.add(EditGrade(gradeId.value))
                     },
                 )
             }
@@ -292,13 +298,33 @@ fun AppNavigation() {
                 val studentId = Student.Id(value = key.studentId)
                 val subjectId = Subject.Id(value = key.subjectId)
 
-                EditGradeScreen(
+                CreateGradeScreen(
                     studentId = studentId,
                     subjectId = subjectId,
                     onDismissClick = {
                         backstack.removeLastOrNull()
                     },
                     onGradeSave = {
+                        backstack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<EditGrade>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                val gradeId = Grade.Id(value = key.gradeId)
+
+                EditGradeScreen(
+                    gradeId = gradeId,
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
+                    onGradeUpdate = {
                         backstack.removeLastOrNull()
                     },
                 )
