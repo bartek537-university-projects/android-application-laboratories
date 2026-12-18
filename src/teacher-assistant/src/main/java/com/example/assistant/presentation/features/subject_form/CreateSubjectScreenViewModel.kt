@@ -91,7 +91,7 @@ class CreateSubjectScreenViewModel(
         viewModelScope.launch {
             val subject = createSubjectUseCase(
                 name = subjectNameField.value,
-                day = DayOfWeek.WEDNESDAY,
+                day = weekdayField.value,
                 startTime = startTimeField.value,
                 endTime = endTimeField.value,
             )

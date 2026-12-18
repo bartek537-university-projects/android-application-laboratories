@@ -67,5 +67,6 @@
     <string name="create_subject_name_placeholder">Android Applications</string>
     <string name="error_start_time_after_end_time">Start time must precede end time.</string>
     <string name="error_end_time_before_start_time">End time must follow start time.</string>
+    <string name="edit_subject_form_title">Edit subject</string>
 
 </resources>

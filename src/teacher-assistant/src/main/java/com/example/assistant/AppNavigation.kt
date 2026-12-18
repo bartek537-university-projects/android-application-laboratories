@@ -21,6 +21,7 @@ import com.example.assistant.presentation.SubjectProfileScreen
 import com.example.assistant.presentation.features.student_form.CreateStudentScreen
 import com.example.assistant.presentation.features.student_form.EditStudentScreen
 import com.example.assistant.presentation.features.subject_form.CreateSubjectScreen
+import com.example.assistant.presentation.features.subject_form.EditSubjectScreen
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -35,6 +36,9 @@ data class EditStudentForm(val studentId: Uuid) : NavKey
 
 @Serializable
 data object CreateSubjectForm : NavKey
+
+@Serializable
+data class EditSubjectForm(val subjectId: Uuid) : NavKey
 
 @Serializable
 data class StudentProfile(val studentId: Uuid) : NavKey
@@ -145,6 +149,26 @@ fun AppNavigation() {
                     },
                 )
             }
+            entry<EditSubjectForm>(
+                metadata = DialogSceneStrategy.dialog(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
+                ),
+            ) { key ->
+                val subjectId = Subject.Id(value = key.subjectId)
+
+                EditSubjectScreen(
+                    subjectId = subjectId,
+                    onDismissClick = {
+                        backstack.removeLastOrNull()
+                    },
+                    onSubjectUpdate = {
+                        backstack.removeLastOrNull()
+                    },
+                )
+            }
             entry<StudentProfile> { key ->
                 val studentId = Student.Id(value = key.studentId)
 
@@ -177,8 +201,7 @@ fun AppNavigation() {
                         backstack.removeLastOrNull()
                     },
                     onEditSubjectClick = {
-                        // TODO: EditSubjectForm + pass subject id.
-                        backstack.add(CreateSubjectForm)
+                        backstack.add(EditSubjectForm(subjectId.value))
                     },
                     onSubjectDeleted = {
                         backstack.clear()

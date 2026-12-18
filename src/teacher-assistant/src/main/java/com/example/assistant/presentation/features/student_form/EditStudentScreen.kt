@@ -33,11 +33,12 @@ fun EditStudentScreen(
     onDismissClick: () -> Unit,
     onStudentUpdate: (Student.Id) -> Unit,
     viewModel: EditStudentScreenViewModel = viewModel(
-        key = "_edit_student_${studentId}", factory = EditStudentScreenViewModel.create(
+        key = "_edit_student_${studentId.value}",
+        factory = EditStudentScreenViewModel.create(
             studentId = studentId,
             onDismiss = onDismissClick,
             onStudentUpdate = { onStudentUpdate(it.id) },
-        )
+        ),
     ),
 ) {
     val student by viewModel.student.collectAsState()
@@ -48,7 +49,7 @@ fun EditStudentScreen(
         onSaveStudentClick = {
             viewModel.update()
         },
-        isSaveEnabled = viewModel.isValid,
+        isUpdateEnabled = viewModel.isValid,
         firstNameField = viewModel.firstName,
         lastNameField = viewModel.lastName,
         albumNumberField = viewModel.albumNumber,
@@ -60,7 +61,7 @@ private fun EditStudentScreenContent(
     student: Student?,
     onDismissClick: () -> Unit,
     onSaveStudentClick: () -> Unit,
-    isSaveEnabled: Boolean,
+    isUpdateEnabled: Boolean,
     firstNameField: TextFormField,
     lastNameField: TextFormField,
     albumNumberField: TextFormField,
@@ -71,7 +72,7 @@ private fun EditStudentScreenContent(
                 student = student,
                 onDismissClick = onDismissClick,
                 onSaveClick = onSaveStudentClick,
-                isSaveEnabled = isSaveEnabled,
+                isUpdateEnabled = isUpdateEnabled,
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -96,7 +97,7 @@ private fun EditStudentScreenContentPreview() {
             student = createMockStudent(),
             onDismissClick = {},
             onSaveStudentClick = {},
-            isSaveEnabled = false,
+            isUpdateEnabled = false,
             firstNameField = TextFormField(
                 state = TextFieldState(initialText = "Toby"),
                 validator = { null },
@@ -118,7 +119,7 @@ private fun EditStudentTopBar(
     student: Student?,
     onDismissClick: () -> Unit,
     onSaveClick: () -> Unit,
-    isSaveEnabled: Boolean,
+    isUpdateEnabled: Boolean,
 ) {
     val subtitle = remember(student) {
         if (student == null) {
@@ -151,7 +152,7 @@ private fun EditStudentTopBar(
         actions = {
             Button(
                 onClick = onSaveClick,
-                enabled = isSaveEnabled,
+                enabled = isUpdateEnabled,
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Text(

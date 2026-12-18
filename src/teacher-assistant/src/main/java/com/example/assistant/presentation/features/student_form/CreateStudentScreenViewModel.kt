@@ -1,3 +1,5 @@
+@file:OptIn(SavedStateHandleSaveableApi::class)
+
 package com.example.assistant.presentation.features.student_form
 
 import androidx.compose.foundation.text.input.TextFieldState
@@ -22,7 +24,6 @@ import com.example.assistant.presentation.shared.UiText
 import com.example.assistant.presentation.shared.components.TextFormField
 import kotlinx.coroutines.launch
 
-@OptIn(SavedStateHandleSaveableApi::class)
 class CreateStudentScreenViewModel(
     private val onStudentSave: (Student) -> Unit,
     private val createStudentUseCase: CreateStudentUseCase,

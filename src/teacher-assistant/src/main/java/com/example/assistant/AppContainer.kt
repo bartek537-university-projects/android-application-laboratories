@@ -32,6 +32,7 @@ import com.example.assistant.domain.usecase.ObserveSubjectUseCase
 import com.example.assistant.domain.usecase.ObserveSubjectsWithGradesUseCase
 import com.example.assistant.domain.usecase.UnenrollStudentUseCase
 import com.example.assistant.domain.usecase.UpdateStudentUseCase
+import com.example.assistant.domain.usecase.UpdateSubjectUseCase
 
 interface AppContainer {
     val enrollmentRepository: EnrollmentRepository
@@ -49,6 +50,7 @@ interface AppContainer {
     val getSubjectUseCase: GetSubjectUseCase
     val observeSubjectUseCase: ObserveSubjectUseCase
     val createSubjectUseCase: CreateSubjectUseCase
+    val updateSubjectUseCase: UpdateSubjectUseCase
     val deleteSubjectUseCase: DeleteSubjectUseCase
     val observeSubjectsWithGradesUseCase: ObserveSubjectsWithGradesUseCase
     val observeStudentsWithGradesUseCase: ObserveStudentsWithGradesUseCase
@@ -101,6 +103,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
         get() = ObserveSubjectUseCase(subjectRepository)
     override val createSubjectUseCase: CreateSubjectUseCase
         get() = CreateSubjectUseCase(subjectRepository)
+    override val updateSubjectUseCase: UpdateSubjectUseCase
+        get() = UpdateSubjectUseCase(subjectRepository)
     override val deleteSubjectUseCase: DeleteSubjectUseCase
         get() = DeleteSubjectUseCase(subjectRepository)
     override val observeSubjectsWithGradesUseCase: ObserveSubjectsWithGradesUseCase

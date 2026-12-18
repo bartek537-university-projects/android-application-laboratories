@@ -66,7 +66,7 @@ fun StudentForm(
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun StudentFormPreview() {
     AppTheme {

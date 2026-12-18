@@ -136,7 +136,17 @@ private fun WeekdayField(
     ) {
         OutlinedTextField(
             state = textFieldState,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(textFieldState.text) {
+                    awaitEachGesture {
+                        awaitFirstDown(pass = PointerEventPass.Initial)
+                        val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                        if (upEvent != null) {
+                            expanded = true
+                        }
+                    }
+                },
             readOnly = true,
             labelPosition = TextFieldLabelPosition.Inside(),
             label = {
@@ -157,7 +167,10 @@ private fun WeekdayField(
                 val weekdayText = getWeekdayText(weekday)
 
                 DropdownMenuItem(
-                    onClick = { field.value = weekday },
+                    onClick = {
+                        field.value = weekday
+                        expanded = false
+                    },
                     text = {
                         Text(weekdayText)
                     },
@@ -215,14 +228,14 @@ private fun TimePickerField(
                 wasFocused = it.isFocused
             }
             .pointerInput(textFieldState.text) {
-            awaitEachGesture {
-                awaitFirstDown(pass = PointerEventPass.Initial)
-                val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                if (upEvent != null) {
-                    expanded = true
+                awaitEachGesture {
+                    awaitFirstDown(pass = PointerEventPass.Initial)
+                    val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                    if (upEvent != null) {
+                        expanded = true
+                    }
                 }
-            }
-        },
+            },
         readOnly = true,
         labelPosition = TextFieldLabelPosition.Inside(),
         label = {
