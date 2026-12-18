@@ -22,7 +22,7 @@ import com.example.assistant.domain.usecase.UpdateSubjectUseCase
 import com.example.assistant.domain.validators.NameValidator
 import com.example.assistant.getContainer
 import com.example.assistant.presentation.shared.UiText
-import com.example.assistant.presentation.shared.components.DayOfWeekFormField
+import com.example.assistant.presentation.shared.components.WeekdayFormField
 import com.example.assistant.presentation.shared.components.TextFormField
 import com.example.assistant.presentation.shared.components.TimeFormField
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,7 +78,7 @@ class EditSubjectScreenViewModel(
         validator = ::validateSubjectName,
     )
 
-    var weekdayField = DayOfWeekFormField(
+    var weekdayField = WeekdayFormField(
         initial = DayOfWeek.MONDAY,
         validator = { null },
     )

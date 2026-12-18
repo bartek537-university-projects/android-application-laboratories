@@ -14,7 +14,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -25,11 +24,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.assistant.R
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.presentation.design.AppTheme
-import com.example.assistant.presentation.shared.components.DayOfWeekFormField
+import com.example.assistant.presentation.shared.components.WeekdayFormField
 import com.example.assistant.presentation.shared.components.TextFormField
 import com.example.assistant.presentation.shared.components.TimeFormField
 import com.example.assistant.presentation.shared.createMockSubject
-import java.time.DayOfWeek
 
 @Composable
 fun EditSubjectScreen(
@@ -68,7 +66,7 @@ private fun EditSubjectScreenContent(
     onUpdateSubjectClick: () -> Unit,
     isUpdateEnabled: Boolean,
     subjectNameField: TextFormField,
-    weekdayField: DayOfWeekFormField,
+    weekdayField: WeekdayFormField,
     startTimeField: TimeFormField,
     endTimeField: TimeFormField,
 ) {
@@ -108,7 +106,7 @@ private fun EditSubjectScreenContentPreview() {
                 state = TextFieldState(initialText = "Android Applications"),
                 validator = { null },
             ),
-            weekdayField = DayOfWeekFormField(
+            weekdayField = WeekdayFormField(
                 validator = { null },
             ),
             startTimeField = TimeFormField(

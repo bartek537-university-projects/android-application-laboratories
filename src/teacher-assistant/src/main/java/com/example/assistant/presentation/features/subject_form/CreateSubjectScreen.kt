@@ -22,10 +22,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.assistant.R
 import com.example.assistant.domain.model.Subject
 import com.example.assistant.presentation.design.AppTheme
-import com.example.assistant.presentation.shared.components.DayOfWeekFormField
+import com.example.assistant.presentation.shared.components.WeekdayFormField
 import com.example.assistant.presentation.shared.components.TextFormField
 import com.example.assistant.presentation.shared.components.TimeFormField
-import java.time.DayOfWeek
 
 @Composable
 fun CreateSubjectScreen(
@@ -54,7 +53,7 @@ private fun CreateSubjectScreenContent(
     onSaveSubjectClick: () -> Unit,
     isSaveEnabled: Boolean,
     subjectNameField: TextFormField,
-    weekdayField: DayOfWeekFormField,
+    weekdayField: WeekdayFormField,
     startTimeField: TimeFormField,
     endTimeField: TimeFormField,
 ) {
@@ -92,7 +91,7 @@ private fun CreateSubjectScreenContentPreview() {
                 state = TextFieldState(initialText = "Android Applications"),
                 validator = { null },
             ),
-            weekdayField = DayOfWeekFormField(
+            weekdayField = WeekdayFormField(
                 validator = { null },
             ),
             startTimeField = TimeFormField(
